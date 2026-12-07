@@ -1,0 +1,1648 @@
+<!doctype html>
+<html lang="ko" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#11151b">
+  <title>INDUCTION LAB · 3D 유도가열 실험실</title>
+  <link rel="icon" href="data:,">
+  <style>
+:root{color-scheme:dark;--bg:#11151b;--panel:#181e26;--line:#303945;--ink:#e9edf1;--muted:#a4b0bd;--dim:#778696;--accent:#ffad71;--accent-bg:#493023;--button:#222a34;--chart:#131920;--hot:#ff9f67;--cool:#78cbd0;--green:#7cd4a6;--mono:"Cascadia Code",Consolas,monospace}
+html[data-theme=light]{color-scheme:light;--bg:#e9edf0;--panel:#f8fafb;--line:#ccd3da;--ink:#17222d;--muted:#4e6170;--dim:#536675;--accent:#a33d18;--accent-bg:#f9e4d5;--button:#edf0f3;--chart:#f1f4f7;--hot:#b83f1f;--cool:#116f79;--green:#1e8052}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.55 "Segoe UI","Malgun Gothic",system-ui,sans-serif}
+button,select,input{font:inherit}
+button,select{color:var(--ink);background:var(--button);border:1px solid var(--line);border-radius:4px;min-height:34px}
+button{padding:0 11px;cursor:pointer;transition:background .16s,border-color .16s;white-space:nowrap}
+button:hover:not(:disabled){border-color:var(--dim)}
+button:disabled{cursor:default;opacity:.45}
+button[aria-pressed=true]{background:var(--accent-bg);color:var(--accent);border-color:var(--accent)}
+:focus-visible{outline:2px solid var(--cool);outline-offset:3px}
+select{padding:4px 29px 4px 9px}
+[hidden]{display:none!important}
+.top{height:68px;padding:0 28px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between}
+.brand{display:flex;gap:13px;align-items:center;color:var(--ink);text-decoration:none}
+.brand strong{display:block;font:800 20px/1.15 "Segoe UI",system-ui;letter-spacing:.075em}
+.brand small{display:block;color:var(--muted);font-size:11px;margin-top:4px;letter-spacing:.08em}
+.brand-lab{color:var(--accent)}
+.brand-mark{width:34px;height:34px;border:1px solid var(--line);display:grid;place-content:center;gap:2px;border-radius:5px}
+.brand-mark i{display:block;width:18px;height:5px;border:1px solid var(--accent);border-radius:50%;transform:rotate(-18deg)}
+.top-actions,.analysis-actions{display:flex;gap:7px;align-items:center}
+.workspace{display:grid;grid-template-columns:minmax(0,1fr) 333px;gap:14px;max-width:1680px;margin:auto;padding:15px 22px 18px;align-items:start}
+.instrument,.controls{min-width:0;background:var(--panel);border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.viewport{height:clamp(420px,55vh,780px);position:relative;isolation:isolate;background:#0e141d;color:#edf0f4;overflow:hidden}
+#scene{width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+#scene:active{cursor:grabbing}
+.viewport:fullscreen{width:100vw;height:100vh}
+.viewport.expanded{position:fixed;inset:0;width:100vw;height:100dvh;z-index:5}
+.view-heading{position:absolute;top:20px;left:21px;pointer-events:none;text-shadow:0 1px 6px #05080d}
+.eyebrow{font-size:11px;display:flex;align-items:center;gap:8px;letter-spacing:.055em;background:#101820d9;border:1px solid #384454;border-radius:3px;padding:2px 7px;width:max-content}
+.eyebrow i{width:7px;height:7px;background:#a2b0c2;border-radius:50%}
+.eyebrow i[data-state=on]{background:#fca568;box-shadow:0 0 9px #ff873c}
+.eyebrow i[data-state=cool]{background:#7ed4d7}
+h1{font-size:clamp(23px,3vw,36px);margin:7px 0 1px;letter-spacing:-.05em;line-height:1.18}
+#specimen-name{color:#adbdcb;font-size:12px}
+.view-actions{position:absolute;top:17px;right:16px;display:flex;gap:5px}
+.view-actions button{background:#17212cde;color:#e1ebf4;border-color:#3f4c5a;font-size:19px;min-width:36px;padding:0 7px}
+.view-actions button[aria-pressed=true]{color:#ffaf76;border-color:#ffaf76}
+.view-bottom{position:absolute;bottom:0;left:0;right:0;display:flex;justify-content:space-between;gap:8px;padding:9px 14px;background:#0d131acd;color:#b0becd;font-size:11px;pointer-events:none}
+.view-bottom b{color:#ffad71;margin:0 3px}
+#frame-rate{font-family:var(--mono)}
+.view-legend,.probe-readings,.overlay-note{position:absolute;font-size:11px;background:#101820e8;border:1px solid #465261;border-radius:3px;color:#e8edf4;padding:6px 8px;pointer-events:none}
+.view-legend{right:14px;bottom:44px;max-width:184px}
+.view-legend em{display:block;height:5px;margin:5px 0;background:linear-gradient(90deg,#142d95,#2773e9,#18bcac,#fece36,#ee4b2b,#fff9df)}
+.probe-readings{left:14px;bottom:44px;font:11px/1.6 var(--mono);white-space:pre-line}
+.overlay-note{right:14px;top:59px;max-width:228px;color:#ffd0ac}
+.render-error{position:absolute;inset:40% 15% auto;text-align:center;background:#28313f;padding:12px}
+.readout{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-bottom:1px solid var(--line)}
+.readout>div{padding:11px 14px;border-right:1px solid var(--line)}
+.readout>div:last-child{border:0}
+.readout span{display:block;color:var(--muted);font-size:11px}
+.readout strong{display:block;font:650 clamp(16px,2.2vw,28px)/1.25 var(--mono);margin-top:3px;white-space:nowrap;letter-spacing:-.06em}
+.readout small{font-size:.46em;color:var(--muted);letter-spacing:0}
+.hot{color:var(--hot)}
+.analysis{position:relative;padding:13px 15px 0}
+.section-head{display:flex;gap:8px;align-items:center;justify-content:space-between}
+h2{margin:0;font-size:16px;letter-spacing:-.025em}
+.graph-legend{min-height:26px;display:flex;gap:13px;align-items:center;flex-wrap:wrap;font-size:11px;color:var(--muted);padding:2px 0}
+.graph-legend i{display:inline-block;width:10px;height:2px;vertical-align:middle;margin-right:4px}
+#chart,#compare-chart{width:100%;height:155px;display:block;background:var(--chart);border:1px solid var(--line);border-radius:3px}
+.chart-value{position:absolute;top:72px;right:22px;background:var(--panel);border:1px solid var(--line);padding:4px 7px;font:11px var(--mono);pointer-events:none}
+.monitor{padding:9px 0;color:var(--muted);font-size:12px}
+.monitor summary{cursor:pointer}
+.monitor dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(146px,1fr));gap:5px;margin:8px 0 0}
+.monitor dl div{background:var(--chart);padding:6px 8px}
+.monitor dd{margin:0;font-family:var(--mono);color:var(--ink)}
+.compare-bar{padding:8px 0;border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:12px;gap:8px}
+.controls{position:sticky;top:10px}
+.control-header,.transport{padding:13px}
+.segmented{display:flex;gap:2px}
+.segmented button{padding:0 8px;font-size:11px;min-height:28px}
+.transport{padding-top:0;display:grid;gap:6px}
+.transport>div{display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px}
+.transport>div button{padding:0 3px;font-size:11px}
+.primary{background:#ffab70;color:#2b190e;border-color:#ffbc8e;font-weight:750;min-height:40px}
+.primary:hover:not(:disabled){background:#ffc399}
+.control-tabs{display:grid;grid-template-columns:repeat(3,1fr);border-block:1px solid var(--line)}
+.control-tabs button,.control-tabs button[aria-pressed=true]{border:0;border-radius:0;border-bottom:2px solid transparent;background:transparent;color:var(--muted)}
+.control-tabs button[aria-pressed=true]{color:var(--accent);border-bottom-color:var(--accent)}
+.panel{padding:8px 13px 14px}
+.panel>label,.expert>label{display:block;color:var(--muted);font-size:12px;margin:8px 0 4px}
+.panel select{width:100%}
+.material-data{margin:6px 0;color:var(--dim);font-size:11px}
+.slider{padding:8px 0 4px;border-top:1px solid var(--line)}
+.slider:first-child{margin-top:8px}
+.slider label{display:flex;justify-content:space-between;gap:6px;font-size:12px}
+.slider output{color:var(--accent);font:12px/1.5 var(--mono)}
+input[type=range]{width:100%;accent-color:var(--accent);cursor:pointer;margin:5px 0 1px;height:15px}
+.control-foot{font:11px/1.5 var(--mono);color:var(--muted);padding:8px;border:1px solid var(--line);margin-top:9px;background:var(--chart)}
+.helper{color:var(--muted);font-size:12px;margin:6px 0 9px}
+.switch{display:grid;grid-template-columns:19px 1fr;gap:6px;padding:6px 0;border-bottom:1px solid var(--line);font-size:12px;cursor:pointer}
+.switch input{accent-color:var(--accent);margin:3px}
+.switch small{display:block;color:var(--dim);font-size:10px}
+.file-actions{display:grid;gap:6px;margin:7px 0}
+footer{max-width:1680px;margin:auto;padding:0 24px 16px;color:var(--dim);font:11px/1.5 var(--mono);display:flex;justify-content:space-between;gap:8px}
+#toast{position:fixed;z-index:4;bottom:18px;left:50%;transform:translateX(-50%);background:var(--panel);color:var(--ink);border:1px solid var(--accent);border-radius:4px;padding:8px 14px;width:max-content;max-width:92vw;box-shadow:0 5px 30px #0006}
+dialog{color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:6px;width:min(690px,94vw);padding:0;max-height:84vh}
+dialog::backdrop{background:#06090db9}
+.dialog-head{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);padding:9px 15px}
+.dialog-body{padding:11px 15px 17px}
+.dialog-body h3{margin:8px 0 3px;font-size:14px}
+.dialog-body p{margin:3px 0 12px}
+.compare-options{display:grid;grid-template-columns:1fr 1fr auto;gap:6px;align-items:end;margin-bottom:10px}
+.compare-options label{display:grid;min-width:0;gap:3px;font-size:12px}
+#compare-result{margin-top:8px;color:var(--muted)}
+@media(max-width:920px){.workspace{grid-template-columns:minmax(0,1fr) 282px;padding:10px;gap:8px}.top{padding:0 13px}.readout>div{padding:8px}.viewport{height:clamp(398px,53vh,630px)}}
+@media(max-width:680px){.workspace{display:flex;flex-direction:column;gap:8px;padding:7px}.instrument,.controls{width:100%}.controls{position:static}.viewport{height:clamp(365px,54svh,530px)}.top{height:56px}.brand{gap:7px}.brand strong{font-size:15px}.brand small{font-size:9px}.brand-mark{width:28px;height:28px}.top-actions button{font-size:11px;padding:0 6px}.view-heading{top:12px;left:10px}.view-actions{top:9px;right:8px}.view-actions button{font-size:16px;min-width:31px;min-height:30px}.view-bottom{padding:7px 8px}.readout span{font-size:10px}.readout small{font-size:.54em}.analysis{padding-inline:8px}footer{padding:0 8px 10px;font-size:9px}}
+@media(max-width:355px){.readout{grid-template-columns:repeat(2,1fr)}.readout>div{border-bottom:1px solid var(--line)}.compare-options{grid-template-columns:1fr 1fr}.compare-options button{grid-column:span 2}}
+@media(max-width:680px){
+  .instrument{display:contents}
+  .viewport,.analysis,.readout{width:100%;border:1px solid var(--line);border-radius:5px}
+  .viewport{order:0}.readout{order:1}.controls{order:2}.analysis{order:3;background:var(--panel)}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+  </style>
+</head>
+<body id="top">
+  <header class="top">
+    <a class="brand" href="#top" aria-label="Induction Lab 홈">
+      <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+      <span><strong>INDUCTION<span class="brand-lab"> LAB</span></strong><small>3D 유도가열 실험실</small></span>
+    </a>
+    <div class="top-actions">
+      <button id="guide" title="조작 방법과 물리 모델 설명">실험 안내</button>
+      <button id="theme" title="밝은 화면과 어두운 화면 전환">라이트 모드</button>
+    </div>
+  </header>
+  <main class="workspace">
+    <section class="instrument" aria-label="3D 실험과 데이터">
+      <section class="viewport" id="viewport" aria-label="3D 실험 공간">
+        <canvas id="scene" tabindex="0" aria-label="유도가열 장치 3D 뷰. 방향키로 회전, 더하기와 빼기로 확대 및 축소"></canvas>
+        <div class="view-heading">
+          <span class="eyebrow"><i id="signal"></i> <span id="status">대기 중</span></span>
+          <h1>코일 챔버</h1>
+          <div id="specimen-name">탄소강 시편</div>
+        </div>
+        <div class="view-actions">
+          <button id="home-camera" title="기본 카메라로 복귀" aria-label="기본 카메라로 복귀">⌂</button>
+          <button id="rotate" title="자동 회전" aria-label="자동 회전" aria-pressed="false">↻</button>
+          <button id="screenshot" title="3D 장면을 PNG로 저장" aria-label="3D 장면을 PNG로 저장">▣</button>
+          <button id="fullscreen" title="전체 화면 전환" aria-label="전체 화면 전환">⛶</button>
+        </div>
+        <div id="render-error" class="render-error" hidden></div>
+        <div id="probe-readings" class="probe-readings" hidden></div>
+        <div id="view-legend" class="view-legend" hidden></div>
+        <div class="view-bottom"><span>드래그 회전 <b>·</b> 휠 / 핀치 확대</span><span id="frame-rate">— FPS</span></div>
+        <div id="overlay-note" class="overlay-note" hidden></div>
+      </section>
+      <section class="readout" aria-label="실시간 측정값">
+        <div><span>최고 온도</span><strong class="hot" id="max">22.0 <small>°C</small></strong></div>
+        <div><span>평균 온도</span><strong id="avg">22.0 <small>°C</small></strong></div>
+        <div><span>흡수 전력</span><strong id="absorbed">0 <small>W</small></strong></div>
+        <div><span>코일 중심 자기장</span><strong id="b">0.0 <small>mT RMS</small></strong></div>
+      </section>
+      <section class="analysis" aria-label="실험 데이터 분석">
+        <div class="section-head">
+          <h2>실시간 기록</h2>
+          <div class="analysis-actions">
+            <select id="metric" aria-label="그래프 지표" title="그래프에 표시할 측정값">
+              <option value="temperature">온도</option><option value="power">전력</option>
+              <option value="energy">에너지</option><option value="loss">냉각 손실</option>
+              <option value="efficiency">가열 효율</option><option value="field">자기장</option>
+              <option value="rate">가열·냉각 속도</option>
+            </select>
+            <button id="csv" title="현재 실험의 계측 기록을 CSV로 저장">CSV ↓</button>
+          </div>
+        </div>
+        <div id="graph-legend" class="graph-legend"></div>
+        <canvas id="chart" aria-label="시간에 따른 계측 그래프"></canvas>
+        <div id="chart-value" class="chart-value" hidden></div>
+        <details class="monitor">
+          <summary>전체 계측값</summary>
+          <dl id="telemetry"></dl>
+        </details>
+        <div class="compare-bar">
+          <span id="comparison-label">같은 조건에서 재질별 결과 비교</span>
+          <button id="compare" title="전원 투입 후 30초 동안 두 재질을 같은 조건에서 계산">재질 비교</button>
+        </div>
+      </section>
+    </section>
+    <aside class="controls" aria-label="실험 제어판">
+      <div class="section-head control-header"><h2>실험 제어</h2>
+        <div class="segmented" role="group" aria-label="난이도">
+          <button id="basic" aria-pressed="true" title="시연에 필요한 조절 항목 표시">초보자</button>
+          <button id="expert" aria-pressed="false" title="회로, 코일 구조와 열 조건까지 표시">전문가</button>
+        </div>
+      </div>
+      <div class="transport">
+        <button id="start" class="primary" title="시뮬레이션을 시작하고 코일에 전원을 공급">▶ 실험 시작</button>
+        <div>
+          <button id="pause" title="실험 시간과 열 계산을 일시정지하거나 다시 진행">Ⅱ 일시정지</button>
+          <button id="power" title="코일 전원을 끄고 시편을 냉각">⏻ 전원 차단</button>
+          <button id="reset" title="현재 설정으로 온도와 실험 기록을 초기화">↺ 초기화</button>
+        </div>
+      </div>
+      <div class="control-tabs" role="group" aria-label="제어판 보기">
+        <button data-panel="setup" aria-pressed="true" title="시편과 코일, 전원 설정">실험 조건</button>
+        <button data-panel="layers" aria-pressed="false" title="과학 시각화 선택">시각화</button>
+        <button data-panel="files" aria-pressed="false" title="프리셋 및 설정 파일 관리">저장</button>
+      </div>
+      <div class="panel" id="setup">
+        <label for="preset">실험 프리셋</label>
+        <select id="preset" title="프리셋을 선택하면 해당 조건으로 초기화됩니다"></select>
+        <label for="material">시편 재질</label>
+        <select id="material" title="시편을 교체하면 새 시편을 주변 온도에서 시작합니다"></select>
+        <div id="material-data" class="material-data"></div>
+        <div class="expert" id="drive-wrap" hidden>
+          <label for="drive">구동 설정</label>
+          <select id="drive" title="전류 제어는 전압 상한 아래에서만 목표 전류를 맞춥니다">
+            <option value="current">전류 제어 · 전압 상한 적용</option>
+            <option value="voltage">전압 제어 · 장비 전류 상한 적용</option>
+          </select>
+        </div>
+        <div id="sliders"></div>
+        <div class="control-foot" id="drive-state"></div>
+      </div>
+      <div class="panel" id="layers" hidden>
+        <p class="helper">전자기 방향은 교류 한 주기를 느리게 보여줍니다. 자기장 세기와 전력은 RMS 기준입니다.</p>
+        <div id="layer-options"></div>
+        <label for="quality">그래픽 품질</label>
+        <select id="quality" title="해상도와 그림자·Bloom 설정 조절">
+          <option value="auto">자동</option><option value="high">높음</option>
+          <option value="medium">보통</option><option value="low">낮음</option>
+        </select>
+      </div>
+      <div class="panel" id="files" hidden>
+        <div class="file-actions">
+          <button id="save" title="이 브라우저에 현재 실험 설정 저장">조건 저장</button>
+          <button id="load" title="브라우저에 저장한 조건으로 새 실험 준비">조건 불러오기</button>
+          <button id="export" title="다른 기기에서도 열 수 있는 설정 JSON 저장">설정 파일 내보내기</button>
+          <button id="import" title="설정 JSON 파일 읽기">설정 파일 불러오기</button>
+          <input type="file" id="file" accept=".json,application/json" hidden>
+        </div>
+        <p class="helper">실험 조건이 저장됩니다. 시간과 측정값은 실시간 기록에서 CSV로 내보낼 수 있습니다.</p>
+      </div>
+    </aside>
+  </main>
+  <footer><span>INDUCTION LAB</span><span>교육용 근사 모델 · 축대칭 유도 및 열전달</span><span id="clock">t = 0.00 s</span></footer>
+  <output id="toast" role="status" hidden></output>
+  <dialog id="guide-dialog">
+    <div class="dialog-head"><h2>실험 안내</h2><form method="dialog"><button aria-label="닫기">✕</button></form></div>
+    <div class="dialog-body">
+      <h3>첫 실험</h3><p>탄소강 시편에서 실험을 시작하세요. ‘시각화’에서 열화상과 단면을 켜면 표면에서 먼저 데워진 열이 안쪽으로 퍼지는 모습을 볼 수 있습니다. 전원을 끄면 측정이 이어지면서 시편이 식습니다.</p>
+      <h3>전자기 유도와 열</h3><p>코일을 원형 전류 고리의 합으로 근사합니다. 패러데이 법칙을 적용한 방위각 전기장은 Eφ ≈ −r/2 · ∂Bz/∂t 입니다. 교류 자기장이 증가하면 유도 전류가 그 증가를 방해합니다. 발열은 RMS 전기장과 전도율에서 계산하며 표피 깊이 δ = √(2ρ/ωμ)로 깊이에 따른 전류 감소를 반영합니다.</p>
+      <p>시편을 반지름 방향 18칸, 높이 방향 34칸으로 나눕니다. 각 경계에서 푸리에 열전도를 계산하고 바깥면에서는 대류와 복사를 적용합니다. 전원은 공진 보상된 등가 저항 회로로 계산하며 실측 장비와는 차이가 있습니다.</p>
+      <h3>읽는 법과 한계</h3><p>3D 자기장 선과 벡터는 시편 영향을 제외한 비오–사바르 코일장입니다. 발열 계산은 단면에서 균일한 축방향 자기장을 가정합니다. 강자성체의 투자율 변화는 평균 온도에 따른 근사입니다. 자기 포화, 히스테리시스, 상변화 및 열팽창은 포함하지 않습니다. 재질 한계에 가까워지면 가열이 차단됩니다.</p>
+      <p>시편 크기 또는 재질을 바꾸면 새 시편으로 교체됩니다. ‘재질 비교’는 현재 설정으로 실험 시간 30초를 계산합니다. 그래프는 최근 데이터 구간을 표시하며 CSV에는 보관된 계측값과 조건이 들어갑니다.</p>
+    </div>
+  </dialog>
+  <dialog id="compare-dialog">
+    <div class="dialog-head"><h2>재질별 가열 비교</h2><form method="dialog"><button aria-label="닫기">✕</button></form></div>
+    <div class="dialog-body">
+      <p class="helper">같은 코일·전원·시편 크기로 30초간 가열합니다.</p>
+      <div class="compare-options">
+        <label>첫 번째 시편<select id="material-a"></select></label>
+        <label>두 번째 시편<select id="material-b"></select></label>
+        <button id="compare-run" class="primary">계산</button>
+      </div>
+      <canvas id="compare-chart" aria-label="두 재질의 평균 온도 비교 그래프"></canvas>
+      <div id="compare-result" role="status"></div>
+    </div>
+  </dialog>
+  <!-- physics.js -->
+  <script>
+((root) => {
+  'use strict';
+  const PI = Math.PI, MU0 = 4e-7 * PI, SB = 5.670374419e-8;
+  const NR = 18, NZ = 34, DT = .04, N = NR * NZ;
+  // Density, heat capacity, conductivity (thermal), resistivity, resistivity
+  // coefficient, emissivity, effective relative permeability, Curie and limit.
+  const materials = {
+    iron:     ['철', 7870, 450, 80, 9.7e-8, .005, .70, 18, 770, 1538, '#777e84'],
+    steel:    ['탄소강', 7850, 480, 49, 1.6e-7, .004, .78, 15, 770, 1450, '#555d66'],
+    inox:     ['스테인리스강 304', 7900, 500, 16, 7.2e-7, .001, .32, 1, 0, 1400, '#a8b2b8'],
+    copper:   ['구리', 8960, 385, 398, 1.68e-8, .00393, .22, 1, 0, 1085, '#c37955'],
+    aluminum: ['알루미늄', 2700, 900, 237, 2.65e-8, .00429, .16, 1, 0, 660, '#b8c1c9'],
+    titanium: ['티타늄', 4500, 522, 22, 4.2e-7, .0035, .35, 1, 0, 1668, '#84888a'],
+    tungsten: ['텅스텐', 19300, 134, 173, 5.6e-8, .0045, .30, 1, 0, 3000, '#626971'],
+    graphite: ['흑연', 1800, 710, 90, 1.2e-5, -.00025, .87, 1, 0, 3000, '#303238'],
+    glass:    ['유리 (소다석회)', 2500, 840, 1.05, Infinity, 0, .92, 1, 0, 550, '#779b96'],
+    ceramic:  ['세라믹 (알루미나)', 3900, 880, 25, Infinity, 0, .80, 1, 0, 1800, '#d0c6ac']
+  };
+  const ranges = {
+    voltage: [0, 100, 1, 72], current: [0, 320, 1, 245], freq: [4, 220, 1, 38],
+    turns: [2, 9, 1, 5], radius: [26, 55, 1, 34], pitch: [7, 18, 1, 11],
+    size: [55, 120, 1, 100], offset: [-45, 45, 1, 0],
+    ambient: [-10, 70, 1, 22], cooling: [2, 90, 1, 15], speed: [.25, 12, .25, 2]
+  };
+  function settings(input = {}) {
+    const result = { material: Object.hasOwn(materials, input.material) ? input.material : 'steel',
+      drive: input.drive === 'voltage' ? 'voltage' : 'current' };
+    for (const [key, [min, max, inc, initial]] of Object.entries(ranges)) {
+      const value = Number.isFinite(input[key]) ? input[key] : initial;
+      result[key] = Math.max(min, Math.min(max, Math.round(value / inc) * inc));
+    }
+    return result;
+  }
+  function loops(c) {
+    return Array.from({length: c.turns}, (_, i) => (i - (c.turns - 1) / 2) * c.pitch / 1000);
+  }
+  function axialField(a, coils, z) {
+    let b = 0;
+    for (const y of coils) b += MU0 * a * a / (2 * (a * a + (z - y) ** 2) ** 1.5);
+    return b;
+  }
+  // Free-space circular-filament Biot–Savart, per ampere. Coordinates in m.
+  const segments = Array.from({length: 72}, (_, i) => {
+    const theta = (i + .5) * 2 * PI / 72;
+    return [Math.cos(theta), Math.sin(theta)];
+  });
+  function field(a, coils, x, y, z) {
+    let bx = 0, by = 0, bz = 0;
+    for (const h of coils) {
+      const dy = y - h, soft = .0023 ** 2;
+      for (const [c, s] of segments) {
+        const dx = x - a * c, dz = z + a * s;
+        const u = 1e-7 * (2 * PI * a / 72) / (dx * dx + dy * dy + dz * dz + soft) ** 1.5;
+        bx += c * dy * u;
+        by += (s * dz - c * dx) * u;
+        bz -= s * dy * u;
+      }
+    }
+    return [bx, by, bz];
+  }
+  function heatCapacity(m, t) {
+    return m[2] * (1 + .00032 * Math.max(-55, Math.min(t - 20, 2100)));
+  }
+  function solve(n, stride, offset, conduct, capacity, temperature, work, dt) {
+    let prev = 0;
+    for (let i = 0, p = offset; i < n; i++, p += stride) {
+      const left = prev * dt, right = i === n - 1 ? 0 : conduct[i] * dt;
+      const d = capacity[p] + left + right - (i ? left * work.upper[i - 1] : 0);
+      work.upper[i] = right / d;
+      work.rhs[i] = (capacity[p] * temperature[p] + (i ? left * work.rhs[i - 1] : 0)) / d;
+      prev = conduct[i];
+    }
+    let next = 0;
+    for (let i = n - 1; i >= 0; i--) {
+      next = work.rhs[i] + work.upper[i] * next;
+      temperature[offset + i * stride] = next;
+    }
+  }
+  class Simulation {
+    constructor(c) {
+      this.t = new Float64Array(N);
+      this.cap = new Float64Array(N);
+      this.q = new Float64Array(N);
+      this.work = {upper: new Float64Array(NZ), rhs: new Float64Array(NZ)};
+      this.volume = new Float64Array(NR);
+      this.area = new Float64Array(NR);
+      this.gr = new Float64Array(NR);
+      this.gz = new Float64Array(NZ);
+      this.bz = new Float64Array(NZ);
+      this.shell = new Float64Array(NR);
+      this.reset(c);
+    }
+    reset(c) {
+      this.configure(c);
+      this.t.fill(this.c.ambient);
+      this.time = this.energy = this.absEnergy = this.lossEnergy = this.stored = this.rate = 0;
+      this.limit = false;
+      this.max = this.min = this.avg = this.c.ambient;
+      return this.measure(false);
+    }
+    configure(c) {
+      this.c = settings(c);
+      this.m = materials[this.c.material];
+      this.r = .017 * this.c.size / 100;
+      this.h = .098 * this.c.size / 100;
+      this.dr = this.r / NR;
+      this.dz = this.h / NZ;
+      this.a = this.c.radius / 1000;
+      this.coils = loops(this.c);
+      this.b0 = axialField(this.a, this.coils, 0);
+      for (let j = 0; j < NZ; j++) {
+        this.bz[j] = axialField(this.a, this.coils, (j + .5) * this.dz - this.h / 2 + this.c.offset / 1000);
+      }
+      for (let i = 0; i < NR; i++) {
+        this.area[i] = PI * this.dr ** 2 * (2 * i + 1);
+        this.volume[i] = this.area[i] * this.dz;
+      }
+    }
+    measure(power) {
+      const c = this.c, m = this.m;
+      const omega = 2 * PI * c.freq * 1000;
+      const rhoE = m[4] * Math.max(.22, 1 + m[5] * (this.avg - 20));
+      const mu = m[7] === 1 ? 1 : 1 + (m[7] - 1) / (1 + Math.exp((this.avg - m[8] + 35) / 13));
+      const delta = Math.sqrt(2 * rhoE / (omega * MU0 * mu));
+      let load = 0;
+      // Integrate attenuation over each radial cell, even if delta << dr.
+      // Interpolate between Faraday's thin-specimen surface E = ωBr/2 and
+      // the conducting half-space E = ωBδ/√2, with B = μ H at the surface.
+      const coupling = mu * mu / (1 + (this.r / (Math.SQRT2 * delta)) ** 2);
+      for (let i = 0; i < NR; i++) {
+        const inner = this.r - i * this.dr, outer = inner - this.dr, r = (i + .5) * this.dr;
+        const attenuation = Number.isFinite(delta) ?
+          Math.exp(-2 * outer / delta) * -Math.expm1(-2 * this.dr / delta) * delta / (2 * this.dr) : 1;
+        this.shell[i] = (omega * r / 2) ** 2 * attenuation * coupling * this.volume[i] / rhoE;
+      }
+      for (let j = 0; j < NZ; j++) {
+        const b2 = this.bz[j] ** 2;
+        for (let i = 0; i < NR; i++) {
+          const p = i + j * NR;
+          this.q[p] = this.shell[i] * b2;
+          load += this.q[p];
+        }
+      }
+      const wireR = .003;
+      const skinCu = Math.sqrt(2 * 1.68e-8 / (omega * MU0));
+      const wireArea = PI * (wireR ** 2 - Math.max(0, wireR - skinCu) ** 2);
+      const coilR = 1.68e-8 * (2 * PI * this.a * c.turns + .22) / wireArea;
+      const circuit = .030 + coilR + load;
+      const demand = c.drive === 'current' ? c.current : 320;
+      const amps = power && !this.limit ? Math.min(demand, c.voltage / circuit, Math.sqrt(8500 / circuit)) : 0;
+      const input = amps * amps * circuit, absorbed = amps * amps * load;
+      return {time: this.time, min: this.min, max: this.max, avg: this.avg, amps, volts: amps * circuit,
+        input, absorbed, efficiency: input ? 100 * absorbed / input : 0, energy: this.energy,
+        absEnergy: this.absEnergy, lossEnergy: this.lossEnergy, stored: this.stored,
+        b: this.b0 * amps * 1000, delta: delta * 1000, mu, sigma: 1 / rhoE,
+        k: this.thermalConductivity(), loss: this.coolingLoss(), rate: this.rate, limit: this.limit};
+    }
+    thermalConductivity() {
+      return this.m[3] * Math.max(.40, 1 - .00027 * Math.max(0, this.avg - 20));
+    }
+    coolingLoss(dt = 0) {
+      const air = this.c.ambient, emissivity = this.m[6], h = this.c.cooling;
+      const air4 = (air + 273.15) ** 4;
+      let watts = 0;
+      for (let j = 0; j < NZ; j++) {
+        for (let i = 0; i < NR; i++) {
+          const a = (i === NR - 1 ? 2 * PI * this.r * this.dz : 0) + (j === 0 || j === NZ - 1 ? this.area[i] : 0);
+          if (!a) continue;
+          const p = i + j * NR, t = this.t[p];
+          const loss = a * (h * (t - air) + emissivity * SB * ((t + 273.15) ** 4 - air4));
+          if (!dt) { watts += loss; continue; }
+          const stableLoss = Math.sign(loss) * Math.min(Math.abs(loss), Math.abs(t - air) * this.cap[p] / dt);
+          this.t[p] -= dt * stableLoss / this.cap[p];
+          watts += stableLoss;
+        }
+      }
+      return watts;
+    }
+    step(power) {
+      const prev = this.avg, state = this.measure(power), amp2 = state.amps ** 2, k = state.k;
+      const dt = DT;
+      for (let j = 0; j < NZ; j++) {
+        for (let i = 0; i < NR; i++) {
+          const p = i + j * NR;
+          this.cap[p] = this.m[1] * this.volume[i] * heatCapacity(this.m, this.t[p]);
+          this.t[p] += dt * amp2 * this.q[p] / this.cap[p];
+        }
+      }
+      const loss = this.coolingLoss(dt);
+      for (let i = 0; i < NR; i++) this.gr[i] = k * 2 * PI * (i + 1) * this.dz;
+      for (let j = 0; j < NZ; j++) solve(NR, 1, j * NR, this.gr, this.cap, this.t, this.work, dt);
+      for (let i = 0; i < NR; i++) {
+        this.gz.fill(k * this.area[i] / this.dz);
+        solve(NZ, NR, i, this.gz, this.cap, this.t, this.work, dt);
+      }
+      let min = Infinity, max = -Infinity, weighted = 0;
+      for (let j = 0; j < NZ; j++) {
+        for (let i = 0; i < NR; i++) {
+          const t = this.t[i + j * NR];
+          min = Math.min(min, t);
+          max = Math.max(max, t);
+          weighted += t * this.volume[i];
+        }
+      }
+      this.min = min;
+      this.max = max;
+      this.avg = weighted / (PI * this.r ** 2 * this.h);
+      this.rate = (this.avg - prev) / dt;
+      this.time += dt;
+      this.energy += state.input * dt;
+      this.absEnergy += state.absorbed * dt;
+      this.lossEnergy += loss * dt;
+      this.stored += (state.absorbed - loss) * dt;
+      if (max >= this.m[9] - 15) this.limit = true;
+    }
+    temperature(radiusFraction, heightFraction) {
+      const r = Math.min(NR - 1, Math.max(0, radiusFraction * NR - .5));
+      const z = Math.min(NZ - 1, Math.max(0, heightFraction * NZ - .5));
+      const i = Math.floor(r), j = Math.floor(z), a = r - i, b = z - j;
+      const p = j * NR + i, right = i + 1 < NR ? 1 : 0, up = j + 1 < NZ ? NR : 0;
+      return (this.t[p] * (1 - a) + this.t[p + right] * a) * (1 - b) +
+        (this.t[p + up] * (1 - a) + this.t[p + up + right] * a) * b;
+    }
+  }
+  root.LabPhysics = {materials, ranges, settings, Simulation, loops, field, axialField, DT, NR, NZ};
+})(globalThis);
+
+  </script>
+  <!-- renderer.js -->
+  <script>
+(() => {
+  'use strict';
+  const P = globalThis.LabPhysics;
+  const TAU = Math.PI * 2, CY = 1.69, WORLD = 15;
+  const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+  const sub = (a,b) => a.map((v,i) => v-b[i]);
+  const dot = (a,b) => a.reduce((s,v,i) => s+v*b[i],0);
+  const cross = (a,b) => [a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+  const norm = a => {const n=Math.hypot(...a)||1; return a.map(v=>v/n);};
+  function look(eye, target) {
+    const z=norm(sub(eye,target)), x=norm(cross([0,1,0],z)), y=cross(z,x);
+    return [x[0],y[0],z[0],0,x[1],y[1],z[1],0,x[2],y[2],z[2],0,-dot(x,eye),-dot(y,eye),-dot(z,eye),1];
+  }
+  function multiply(a,b) {
+    const out=new Float32Array(16);
+    for(let col=0;col<4;col++) for(let row=0;row<4;row++)
+      for(let k=0;k<4;k++) out[col*4+row]+=a[k*4+row]*b[col*4+k];
+    return out;
+  }
+  function perspective(aspect) {
+    const f=1/Math.tan(48*Math.PI/360), n=.055, z=45;
+    return [f/aspect,0,0,0,0,f,0,0,0,0,(z+n)/(n-z),-1,0,0,2*z*n/(n-z),0];
+  }
+  function ortho(r,n,f) {return [1/r,0,0,0,0,1/r,0,0,0,0,-2/(f-n),0,0,0,-(f+n)/(f-n),1];}
+  function transform(m,p) {
+    return [0,1,2,3].map(i=>m[i]*p[0]+m[i+4]*p[1]+m[i+8]*p[2]+m[i+12]);
+  }
+  function linear(hex) {
+    return [1,3,5].map(i=> (parseInt(hex.slice(i,i+2),16)/255)**2.2);
+  }
+  const surfaceVert=`#version 300 es
+    layout(location=0) in vec3 position; layout(location=1) in vec3 normal;
+    uniform mat4 pv, lightPV;
+    out vec3 p,n; out vec4 shadowPos;
+    void main(){p=position;n=normal;shadowPos=lightPV*vec4(p,1.);gl_Position=pv*vec4(p,1.);}`;
+  const surfaceFrag=`#version 300 es
+    precision highp float;
+    in vec3 p,n; in vec4 shadowPos; out vec4 outColor;
+    uniform vec3 eye, base, block; uniform vec4 surface;
+    uniform float kind, mode, hi, lo, lightMode, shadowOn, amp, skinDepth, thermalOn, internalOn;
+    uniform sampler2D depthMap, temperature;
+    float hash(vec3 q){q=fract(q*.3183099+vec3(.31,.67,.17));return fract(47.31*dot(q,q.yzx));}
+    float temp(vec2 g){
+      vec2 c=clamp(g*vec2(18,34)-.5,vec2(0),vec2(17,33));
+      ivec2 i=ivec2(c), j=min(i+1,ivec2(17,33)); vec2 f=fract(c);
+      return mix(mix(texelFetch(temperature,i,0).r,texelFetch(temperature,ivec2(j.x,i.y),0).r,f.x),
+                 mix(texelFetch(temperature,ivec2(i.x,j.y),0).r,texelFetch(temperature,j,0).r,f.x),f.y);
+    }
+    vec3 thermal(float t){
+      vec3 a=vec3(.018,.032,.25),b=vec3(.035,.27,.83),c=vec3(.01,.66,.52);
+      vec3 d=vec3(1.,.69,.045),e=vec3(.94,.10,.026),f=vec3(1.,.93,.77);
+      float x=clamp(t,0.,1.)*5.;
+      if(x<1.)return mix(a,b,x);
+      if(x<2.)return mix(b,c,x-1.);
+      if(x<3.)return mix(c,d,x-2.);
+      if(x<4.)return mix(d,e,x-3.);
+      return mix(e,f,x-4.);
+    }
+    float shadow(vec3 N,vec3 L){
+      if(shadowOn<.5)return 1.;
+      vec3 s=shadowPos.xyz/shadowPos.w*.5+.5;
+      if(any(greaterThan(abs(s.xy-.5),vec2(.5))))return 1.;
+      vec2 px=1./vec2(textureSize(depthMap,0));
+      float v=0., bias=max(.00035,.0013*(1.-max(dot(N,L),0.)));
+      for(int x=-1;x<=1;x++)for(int y=-1;y<=1;y++){
+        v+=step(s.z-bias,texture(depthMap,s.xy+vec2(x,y)*px*1.15).r);
+      }
+      return mix(.29,1.,v/9.);
+    }
+    vec3 fresnel(vec3 f,float v){return f+(1.-f)*pow(1.-v,5.);}
+    vec3 light(vec3 N,vec3 V,vec3 L,vec3 power,vec3 A,vec3 f0,float m,float r){
+      vec3 H=normalize(V+L);
+      float nl=max(dot(N,L),0.),nv=max(dot(N,V),.001),nh=max(dot(N,H),0.);
+      float a2=pow(r,4.), d=nh*nh*(a2-1.)+1.;
+      float k=pow(r+1.,2.)/8.;
+      float g=nl/(nl*(1.-k)+k)*nv/(nv*(1.-k)+k);
+      vec3 F=fresnel(f0,max(dot(V,H),0.));
+      return (A*(1.-m)*(1.-F)/3.14159+F*(a2/(3.14159*d*d))*g/max(4.*nl*nv,.001))*power*nl;
+    }
+    float panel(vec3 R,vec3 direction,float gloss){return pow(max(dot(R,normalize(direction)),0.),gloss);}
+    void main(){
+      vec3 N=normalize(n), V=normalize(eye-p);
+      if(!gl_FrontFacing&&kind>2.5&&kind<3.5)N=faceforward(N,-V,N);
+      vec3 A=base, emission=vec3(0.);
+      float textureNoise=hash(floor(p*vec3(165.,540.,165.)));
+      float T=22., rough=clamp(surface.y+.045*(textureNoise-.5),.095,.95);
+      A*=.965+.07*textureNoise;
+      if(kind==1.){
+        A*=.92+.08*sin(p.y*145.+p.x*15.);
+        emission=vec3(.65,.17,.055)*amp*.024;
+      }
+      if(kind==2.||kind==3.){
+        float r=length(p.xz)/block.x;
+        T=temp(vec2(r,(p.y-block.y)/block.z+.5));
+        float red=smoothstep(460.,900.,T);
+        float bright=smoothstep(700.,1480.,T);
+        emission=vec3(1.8,.11,.027)*red+vec3(3.,1.0,.18)*bright+vec3(2.5,2.,1.35)*smoothstep(1150.,2350.,T);
+        bool skinFace=kind==3.&&mode>=1.5&&(internalOn<.5||p.x<0.);
+        if(!skinFace&&(thermalOn>.5||internalOn>.5||kind==3.)){
+          A=thermal((T-lo)/max(hi-lo,1.)); emission=.54*A;
+        }else if(skinFace){
+          float depth=(1.-r)*block.x/15.;
+          float j=skinDepth>10.?0.:exp(-max(0.,depth)/max(skinDepth,.0000001));
+          A=mix(vec3(.04,.07,.14),vec3(.95,.27,.035),j);
+          emission=A*.33;
+        }
+      }
+      if(kind==4.){
+        vec2 g=p.xz*1.3;
+        vec2 h=abs(fract(g-.5)-.5)/max(fwidth(g),vec2(.001));
+        float grid=1.-min(1.,min(h.x,h.y));
+        float major=1.-min(1.,min(abs(p.x),abs(p.z))/max(fwidth(p.x),.001));
+        float fade=1.-smoothstep(1.8,6.7,length(p.xz));
+        A+=(vec3(.10,.16,.22)*grid*.17+vec3(.07,.10,.12)*major*.55)*fade;
+      }
+      if(kind==5.){outColor=vec4(A+base*surface.z,1.);return;}
+      vec3 L=normalize(vec3(-3.3,6.,4.2)), L2=normalize(vec3(4.,2.,-5.5));
+      vec3 R=reflect(-V,N);float metal=surface.x;
+      if(mode>.5&&(kind==2.||kind==3.))metal=0.;
+      vec3 f0=mix(vec3(.045),A,metal);
+      float gloss=mix(80.,3.,rough);
+      vec3 env=vec3(.13,.18,.25)*(N.y*.29+.71)
+        +vec3(2.15,2.38,2.8)*panel(R,vec3(-.41,.77,.49),gloss*.68)
+        +vec3(1.8,.96,.53)*panel(R,vec3(.81,.31,-.5),gloss*.86)
+        +vec3(.7,1.05,1.6)*panel(R,vec3(-.65,.25,-.7),gloss*.6);
+      vec3 lit=light(N,V,L,vec3(4.2,4.05,3.8),A,f0,metal,rough)*shadow(N,L)
+        +light(N,V,L2,vec3(2.15,2.65,3.6),A,f0,metal,rough)
+        +env*fresnel(f0,max(dot(N,V),0.)) + A*(.20+.18*lightMode)*(1.-metal*.65);
+      float fog=smoothstep(4.0,11.0,length(eye-p))*.98;
+      vec3 fogColor=mix(vec3(.022,.035,.055),vec3(.20,.25,.32),lightMode);
+      float alpha=surface.w;
+      if(alpha<.99)alpha*=.54+.72*pow(1.-max(dot(N,V),0.),2.);
+      outColor=vec4(mix(lit+emission,fogColor,fog),alpha);
+    }`;
+  const depthVert=`#version 300 es
+    layout(location=0) in vec3 position;uniform mat4 pv;
+    void main(){gl_Position=pv*vec4(position,1.);}`;
+  const depthFrag=`#version 300 es
+    precision mediump float; void main(){}`;
+  const screenVert=`#version 300 es
+    out vec2 uv;
+    void main(){uv=vec2(float((gl_VertexID<<1)&2),float(gl_VertexID&2));gl_Position=vec4(uv*2.-1.,0.,1.);}`;
+  const postFrag=`#version 300 es
+    precision highp float;in vec2 uv;out vec4 pixel;
+    uniform sampler2D image;uniform vec2 heat,stepSize;
+    uniform float hot,tick,bloom;
+    vec3 high(vec3 c){return c*max(max(c.r,max(c.g,c.b))-.66,0.)/(.4+max(c.r,max(c.g,c.b)));}
+    void main(){
+      vec2 p=uv;
+      vec2 v=(p-heat)*vec2(1.25,1.);
+      float haze=hot*exp(-110.*v.x*v.x-54.*(v.y-.12)*(v.y-.12))*smoothstep(-.035,.1,v.y);
+      p.x+=haze*.009*sin(p.y*207.+tick*4.+4.*sin(32.*p.y-tick*2.));
+      p.y+=haze*.003*sin(p.x*137.-tick*3.);
+      vec3 c=texture(image,p).rgb;
+      if(bloom>.1){
+        vec3 halo=vec3(0.);
+        for(int i=0;i<8;i++){
+          float a=float(i)*.785398;
+          vec2 offset=vec2(cos(a),sin(a))*stepSize;
+          halo+=high(texture(image,p+offset*4.).rgb)*.7+high(texture(image,p+offset*10.).rgb)*.3;
+        }
+        c+=halo*bloom*.075;
+      }
+      c=clamp((c*(2.51*c+.03))/(c*(2.43*c+.59)+.14),0.,1.);
+      c=pow(c,vec3(1./2.2));
+      c*=1.-.17*dot(uv-.5,uv-.5);
+      pixel=vec4(c,1.);
+    }`;
+  const lineVert=`#version 300 es
+    layout(location=0) in vec3 p;layout(location=1) in vec3 color;
+    uniform mat4 pv;out vec3 c;void main(){c=color;gl_Position=pv*vec4(p,1.);}`;
+  const lineFrag=`#version 300 es
+    precision mediump float;in vec3 c;out vec4 pixel;void main(){pixel=vec4(c,.82);}`;
+
+  function program(gl, vert, frag, names) {
+    const result=gl.createProgram();
+    for(const [source,type] of [[vert,gl.VERTEX_SHADER],[frag,gl.FRAGMENT_SHADER]]){
+      const s=gl.createShader(type);gl.shaderSource(s,source);gl.compileShader(s);
+      if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));
+      gl.attachShader(result,s);gl.deleteShader(s);
+    }
+    gl.linkProgram(result);
+    if(!gl.getProgramParameter(result,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(result));
+    return {id:result,u:Object.fromEntries(names.split(' ').map(n=>[n,gl.getUniformLocation(result,n)]))};
+  }
+  const vertex=(out,p,n)=>out.push(...p,...n);
+  function lathe(out,x,z,profile,from=0,to=TAU,count=88) {
+    // A closed radius/height profile with rounded shoulders.
+    const ring=[];
+    for(let j=0;j<profile.length;j++){
+      const [r,h]=profile[j], prev=profile[Math.max(0,j-1)],next=profile[Math.min(profile.length-1,j+1)];
+      const [nx,ny]=norm([next[1]-prev[1],prev[0]-next[0]]);
+      ring.push(Array.from({length:count+1},(_,i)=>{
+        const a=from+(to-from)*i/count,c=Math.cos(a),s=Math.sin(a);
+        return [[x+r*c,h,z+r*s],[nx*c,ny,nx*s]];
+      }));
+    }
+    for(let j=0;j<ring.length-1;j++)for(let i=0;i<count;i++){
+      const a=ring[j][i],b=ring[j][i+1],c=ring[j+1][i],d=ring[j+1][i+1];
+      for(const v of [a,c,b,b,c,d])vertex(out,...v);
+    }
+  }
+  function cylinder(out,x,z,r,b,t,edge=Math.min(r*.10,(t-b)*.22),count=48,cut=false){
+    const e=edge,q=Math.sqrt(.5);
+    lathe(out,x,z,[[0,b],[r-e,b],[r-e+e*q,b+e-e*q],[r,b+e],[r,t-e],
+      [r-e+e*q,t-e+e*q],[r-e,t],[0,t]],cut?Math.PI:0,TAU,count);
+  }
+  function box(out,x,y,z,w,h,d){
+    const center=[x,y,z],s=[w/2,h/2,d/2];
+    for(let a=0;a<3;a++)for(const sign of [-1,1]){
+      const n=[0,0,0],b=(a+1)%3,c=(a+2)%3;n[a]=sign;
+      const quad=[[-1,-1],[1,-1],[-1,1],[1,1]].map(([u,v])=>{
+        const p=center.slice();p[a]+=sign*s[a];p[b]+=u*s[b];p[c]+=v*s[c];return p;
+      });
+      for(const i of sign>0?[0,1,2,2,1,3]:[0,2,1,2,3,1])vertex(out,quad[i],n);
+    }
+  }
+  function tube(out,steps,sides,r,center){
+    const rings=[];
+    for(let i=0;i<=steps;i++){
+      const t=i/steps,p=center(t),tangent=norm(sub(center(Math.min(1,t+.001)),center(Math.max(0,t-.001))));
+      const u=norm(cross(tangent,Math.abs(tangent[1])<.94?[0,1,0]:[1,0,0])),v=cross(tangent,u);
+      rings.push(Array.from({length:sides},(_,j)=>{
+        const a=TAU*j/sides,n=u.map((val,k)=>val*Math.cos(a)+v[k]*Math.sin(a));
+        return [p.map((val,k)=>val+r*n[k]),n];
+      }));
+    }
+    for(let i=0;i<steps;i++)for(let j=0;j<sides;j++){
+      const k=(j+1)%sides;
+      for(const point of [rings[i][j],rings[i][k],rings[i+1][j],rings[i][k],rings[i+1][k],rings[i+1][j]])vertex(out,...point);
+    }
+  }
+  function cable(out,start,end,r,sag){
+    tube(out,30,16,r,t=>start.map((v,i)=>v+(end[i]-v)*t-(i===1?sag*Math.sin(t*Math.PI):0)));
+  }
+  function device(add){
+    let v=[];
+    box(v,0,-.116,0,58,.14,58);
+    add(v,'#1c242e',.04,.79,4);
+    v=[];
+    box(v,0,-.02,0,3.65,.17,2.55);
+    box(v,0,.061,0,3.57,.045,2.48);
+    add(v,'#354452',.58,.34);
+    v=[];
+    box(v,0,.09,0,2.18,.07,1.94);
+    box(v,1.14,.23,-.58,.94,.39,.87);
+    box(v,1.14,.445,-.58,.95,.066,.89);
+    for(const x of [-1.54,1.54]) for(const z of [-.91,.91]) box(v,x,-.075,z,.23,.18,.21);
+    add(v,'#202831',.38,.48);
+    v=[];
+    for(const x of [-1.63,1.63]) for(const z of [-1.09,1.09]){
+      cylinder(v,x,z,.052,.082,.12,.012,24);
+      box(v,x,.116,z,.058,.006,.012);
+    }
+    for(const x of [-.77,.77])for(const z of [-.66,.66])cylinder(v,x,z,.046,.126,.144,.005,24);
+    for(let i=0;i<8;i++)box(v,.78+i*.097,.451,-.57,.035,.07,.60);
+    add(v,'#677380',.84,.39);
+    v=[];
+    cylinder(v,0,0,.39,.125,.20,.021,56);
+    cylinder(v,0,0,.28,.20,.29,.024,56);
+    cylinder(v,0,0,.146,.29,.43,.018,56);
+    add(v,'#525b62',.65,.46);
+    v=[];
+    lathe(v,0,0,[[0,.385],[.15,.385],[.17,.40],[.17,.48],[.145,.50],[.14,.57],[0,.57]],0,TAU,65);
+    for(const x of [-.77,.77])cylinder(v,x,-.36,.100,.13,.34,.022,36);
+    add(v,'#b7ab93',.03,.60);
+    v=[];
+    for(let i=0;i<6;i++)box(v,-1.43+i*.14,.014,1.286,.085,.033,.016);
+    box(v,1.13,.31,-.132,.68,.145,.022);
+    add(v,'#0d151d',.2,.5);
+    v=[];
+    box(v,1.13,.325,-.118,.46,.056,.009);
+    add(v,'#73c9c2',0,1,5,.92);
+    v=[];
+    for(let i=0;i<7;i++)box(v,1.08+i*.074,.007,1.283,.061,.028,.009);
+    for(let i=0;i<13;i++)box(v,-.96+i*.155,.128,.86,.012,.007,i%4===0?.12:.057);
+    add(v,'#cf9d55',.28,.55);
+    v=[];
+    cable(v,[1.57,.27,-.83],[2.27,.025,-1.48],.045,.09);
+    cable(v,[-.78,.31,-.35],[-1.50,.085,-1.01],.046,.02);
+    add(v,'#19202a',.05,.56);
+  }
+  function mapField(sim) {
+    // Bilinear lookup for field-line integration in the axial plane.
+    const radius=.145,height=.16, size=47, span=size-1;
+    const grid=new Float32Array(size*size*2);
+    for(let y=0;y<size;y++)for(let x=0;x<size;x++){
+      const f=P.field(sim.a,sim.coils,radius*x/span,height*(2*y/span-1),0);
+      const p=2*(x+y*size);grid[p]=f[0];grid[p+1]=f[1];
+    }
+    return (x,y)=>{
+      const r=clamp(Math.abs(x)/radius*span,0,span-.0001), h=clamp((y/height+1)*span/2,0,span-.0001);
+      const i=Math.floor(r),j=Math.floor(h),a=r-i,b=h-j,p=2*(i+j*size);
+      const mix=(q)=>(grid[q]*(1-a)+grid[q+2]*a)*(1-b)+(grid[q+2*size]*(1-a)+grid[q+2*size+2]*a)*b;
+      return [mix(p)*Math.sign(x),mix(p+1)];
+    };
+  }
+  function bend(out,a,b,c,d,r){
+    tube(out,52,24,r,t=>a.map((v,i)=>(1-t)**3*v+3*(1-t)**2*t*b[i]+3*(1-t)*t*t*c[i]+t**3*d[i]));
+  }
+  function trace(field, x, sign) {
+    const points=[[x,0]];
+    let y=0;
+    for(let i=0;i<135;i++){
+      const d=norm(field(x,y)), mx=x+sign*d[0]*.0011,my=y+sign*d[1]*.0011;
+      const mid=norm(field(mx,my));
+      x+=sign*mid[0]*.0022;y+=sign*mid[1]*.0022;
+      if(Math.abs(x)>.134||Math.abs(y)>.109)break;
+      points.push([x,y]);
+      if(i>12&&Math.abs(y)<.0016)break;
+    }
+    return points;
+  }
+  class Renderer {
+    constructor(canvas){
+      this.canvas=canvas;
+      const gl=canvas.getContext('webgl2',{alpha:false,antialias:false,powerPreference:'high-performance'});
+      if(!gl)throw Error('WebGL 2를 사용할 수 없습니다.');
+      this.gl=gl;
+      this.hdr=!!gl.getExtension('EXT_color_buffer_float')&&!!gl.getExtension('OES_texture_float_linear');
+      this.s=program(gl,surfaceVert,surfaceFrag,'pv lightPV eye base block surface kind mode hi lo lightMode shadowOn amp skinDepth thermalOn internalOn depthMap temperature');
+      this.d=program(gl,depthVert,depthFrag,'pv');
+      this.post=program(gl,screenVert,postFrag,'image heat stepSize hot tick bloom');
+      this.l=program(gl,lineVert,lineFrag,'pv');
+      this.empty=gl.createVertexArray();
+      this.overlay=this.mesh([],false);
+      this.fixed=[];this.objects=[];this.specimens=[];
+      this.theta=this.targetTheta=.58;this.phi=this.targetPhi=.53;
+      this.dist=this.targetDist=5.43;
+      this.quality='auto';this.level=1;this.shadowDirty=true;this.fieldKey='';
+      this.lightPV=multiply(ortho(3.25,.1,20),look([-3.3,6,4.2],[0,0,0]));
+      this.tempData=new Float32Array(P.NR*P.NZ);
+      this.temp=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,this.temp);
+      this.parameters(gl.NEAREST);
+      gl.texImage2D(gl.TEXTURE_2D,0,gl.R32F,P.NR,P.NZ,0,gl.RED,gl.FLOAT,null);
+      this.color=gl.createTexture();this.screen=gl.createFramebuffer();this.zbuf=gl.createRenderbuffer();
+      this.shadowTexture=gl.createTexture();this.shadowFBO=gl.createFramebuffer();
+      gl.bindTexture(gl.TEXTURE_2D,this.shadowTexture);this.parameters(gl.NEAREST);
+      gl.texImage2D(gl.TEXTURE_2D,0,gl.DEPTH_COMPONENT24,1024,1024,0,gl.DEPTH_COMPONENT,gl.UNSIGNED_INT,null);
+      gl.bindFramebuffer(gl.FRAMEBUFFER,this.shadowFBO);
+      gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.TEXTURE_2D,this.shadowTexture,0);
+      gl.drawBuffers([gl.NONE]);gl.readBuffer(gl.NONE);
+      this.shadowSupported=gl.checkFramebufferStatus(gl.FRAMEBUFFER)===gl.FRAMEBUFFER_COMPLETE;
+      gl.bindFramebuffer(gl.FRAMEBUFFER,null);
+      device((...args)=>this.add(this.fixed,...args));
+      this.bindCamera();
+      this.samples=[];this.timeSample=0;
+    }
+    parameters(filter){
+      const g=this.gl;
+      g.texParameteri(g.TEXTURE_2D,g.TEXTURE_MIN_FILTER,filter);
+      g.texParameteri(g.TEXTURE_2D,g.TEXTURE_MAG_FILTER,filter);
+      g.texParameteri(g.TEXTURE_2D,g.TEXTURE_WRAP_S,g.CLAMP_TO_EDGE);
+      g.texParameteri(g.TEXTURE_2D,g.TEXTURE_WRAP_T,g.CLAMP_TO_EDGE);
+    }
+    mesh(vertices,staticMesh=true){
+      const g=this.gl,vao=g.createVertexArray(),buf=g.createBuffer();
+      g.bindVertexArray(vao);g.bindBuffer(g.ARRAY_BUFFER,buf);
+      g.bufferData(g.ARRAY_BUFFER,new Float32Array(vertices),staticMesh?g.STATIC_DRAW:g.DYNAMIC_DRAW);
+      for(let i=0;i<2;i++){g.enableVertexAttribArray(i);g.vertexAttribPointer(i,3,g.FLOAT,false,24,i*12);}
+      return {vao,buf,count:vertices.length/6};
+    }
+    add(list,v,color,metal,rough,kind=0,emission=0){
+      const item={...this.mesh(v),color:linear(color),metal,rough,kind,emission};
+      list.push(item);return item;
+    }
+    remove(list) {
+      for(const item of list){this.gl.deleteBuffer(item.buf);this.gl.deleteVertexArray(item.vao);}
+      list.length=0;
+    }
+    build(sim) {
+      const {turns,pitch,offset}=sim.c, a=sim.a*WORLD, gap=pitch/1000*WORLD, wire=.045;
+      const coilKey=[turns,pitch,a].join('/');
+      if(this.coilKey!==coilKey){
+        this.coilKey=coilKey;this.remove(this.objects);
+        const out=[],f=t=>{
+          const theta=t*turns*TAU;
+          return [a*Math.cos(theta),CY+(t-.5)*turns*gap,-a*Math.sin(theta)];
+        };
+        tube(out,turns*104,24,wire,f);
+        const start=f(0),end=f(1);
+        const leadA=Math.max(.92,a+.19),leadB=leadA+.31;
+        bend(out,start,[a+.16,start[1],.58],[leadA,.89,-.15],[leadA,.41,-.15],wire);
+        bend(out,end,[a+.12,end[1],-.75],[leadB,1.12,-.43],[leadB,.41,-.43],wire);
+        this.add(this.objects,out,'#d78e60',.94,.29,1);
+        const fittings=[];
+        for(const [x,z] of [[leadA,-.15],[leadB,-.43]]){
+          cylinder(fittings,x,z,.079,.35,.46,.013,44);
+          cylinder(fittings,x,z,.096,.38,.41,.005,28);
+        }
+        this.add(this.objects,fittings,'#b3a178',.81,.37);
+        this.shadowDirty=true;
+      }
+      const key=[sim.c.material,sim.r,sim.h,offset].join('/');
+      if(this.specimenKey===key)return;
+      this.specimenKey=key;this.remove(this.specimens);
+      const r=sim.r*WORLD, h=sim.h*WORLD, y=CY+offset/1000*WORLD;
+      this.block=[r,y,h];
+      const color=sim.m[10], metal=sim.m[4]===Infinity||sim.c.material==='graphite'?.08:.87;
+      const full=[], cut=[], section=[], holder=[];
+      cylinder(full,0,0,r,y-h/2,y+h/2,.031,112);
+      cylinder(cut,0,0,r,y-h/2,y+h/2,.031,84,true);
+      const profile=[];
+      const edge=.031;
+      for(const [Y,W] of [[y-h/2,r-edge],[y-h/2+edge*.293,r-edge*.293],[y-h/2+edge,r],
+        [y+h/2-edge,r],[y+h/2-edge*.293,r-edge*.293],[y+h/2,r-edge]])profile.push([Y,W]);
+      for(let i=0;i<profile.length-1;i++){
+        const [b,w]=profile[i],[t,u]=profile[i+1];
+        for(const p of [[-w,b,0],[w,b,0],[-u,t,0],[-u,t,0],[w,b,0],[u,t,0]])vertex(section,p,[0,0,1]);
+      }
+      // Ceramic suspension from the fixed rear strut.
+      const top=y+h/2;
+      cylinder(holder,0,0,.035,top,3.37,.012,34);
+      cable(holder,[0,3.37,0],[-1.15,3.37,-.86],.047,0);
+      cylinder(holder,-1.15,-.86,.068,.11,3.40,.016,44);
+      this.add(this.specimens,full,color,metal,.35,2);
+      this.add(this.specimens,cut,color,metal,.35,2);
+      this.add(this.specimens,section,color,.03,.63,3);
+      this.add(this.specimens,holder,'#646773',.12,.48);
+      this.shadowDirty=true;
+    }
+    bindCamera() {
+      const c=this.canvas,points=new Map();
+      c.addEventListener('pointerdown',e=>{
+        if(e.button>0)return;
+        c.setPointerCapture(e.pointerId);points.set(e.pointerId,[e.clientX,e.clientY]);
+      });
+      const release=e=>points.delete(e.pointerId);
+      for(const e of ['pointerup','pointercancel','lostpointercapture'])c.addEventListener(e,release);
+      c.addEventListener('pointermove',e=>{
+        const start=points.get(e.pointerId);if(!start)return;
+        const next=[e.clientX,e.clientY],d=sub(next,start);
+        if(points.size===1){
+          this.targetTheta-=d[0]*.008;this.targetPhi=clamp(this.targetPhi+d[1]*.008,-.24,1.38);
+        }else{
+          const other=[...points].find(([k])=>k!==e.pointerId)[1];
+          const ratio=Math.hypot(...sub(start,other))/Math.max(8,Math.hypot(...sub(next,other)));
+          this.targetDist=clamp(this.targetDist*ratio,1.5,11);
+        }
+        points.set(e.pointerId,next);
+      });
+      c.addEventListener('wheel',e=>{
+        e.preventDefault();this.targetDist=clamp(this.targetDist*Math.exp(e.deltaY*(e.deltaMode===1?.03:.0012)),1.5,11);
+      },{passive:false});
+      c.addEventListener('keydown',e=>{
+        if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','+','=','-'].includes(e.key))return;
+        e.preventDefault();
+        if(e.key==='ArrowLeft')this.targetTheta-=.15;
+        if(e.key==='ArrowRight')this.targetTheta+=.15;
+        if(e.key==='ArrowUp')this.targetPhi=clamp(this.targetPhi+.12,-.24,1.38);
+        if(e.key==='ArrowDown')this.targetPhi=clamp(this.targetPhi-.12,-.24,1.38);
+        if(e.key==='+'||e.key==='=')this.targetDist=clamp(this.targetDist*.9,1.5,11);
+        if(e.key==='-')this.targetDist=clamp(this.targetDist*1.1,1.5,11);
+      });
+    }
+    home(){this.targetTheta=.58;this.targetPhi=.53;this.targetDist=5.43;}
+    resize(){
+      const g=this.gl,c=this.canvas;
+      const level=this.quality==='auto'?this.level:{low:0,medium:1,high:2}[this.quality];
+      const ratio=Math.min(devicePixelRatio||1,[1,1.35,1.75][level])*[.75,1,1][level];
+      const fit=Math.min(ratio,Math.sqrt(2350000/Math.max(1,c.clientWidth*c.clientHeight)));
+      const w=Math.max(1,Math.round(c.clientWidth*fit)),h=Math.max(1,Math.round(c.clientHeight*fit));
+      this.renderLevel=level;
+      if(this.width===w&&this.height===h)return;
+      this.width=c.width=w;this.height=c.height=h;
+      this.allocateTarget();
+    }
+    allocateTarget(){
+      const g=this.gl,w=this.width,h=this.height;
+      g.bindTexture(g.TEXTURE_2D,this.color);this.parameters(g.LINEAR);
+      g.texImage2D(g.TEXTURE_2D,0,this.hdr?g.RGBA16F:g.RGBA8,w,h,0,g.RGBA,this.hdr?g.HALF_FLOAT:g.UNSIGNED_BYTE,null);
+      g.bindFramebuffer(g.FRAMEBUFFER,this.screen);
+      g.framebufferTexture2D(g.FRAMEBUFFER,g.COLOR_ATTACHMENT0,g.TEXTURE_2D,this.color,0);
+      g.bindRenderbuffer(g.RENDERBUFFER,this.zbuf);
+      g.renderbufferStorage(g.RENDERBUFFER,g.DEPTH_COMPONENT24,w,h);
+      g.framebufferRenderbuffer(g.FRAMEBUFFER,g.DEPTH_ATTACHMENT,g.RENDERBUFFER,this.zbuf);
+      const check=g.checkFramebufferStatus(g.FRAMEBUFFER);
+      if(check!==g.FRAMEBUFFER_COMPLETE){
+        if(this.hdr){this.hdr=false;this.allocateTarget();return;}
+        throw Error('3D 렌더 대상 생성 실패');
+      }
+      g.bindFramebuffer(g.FRAMEBUFFER,null);
+    }
+    fieldGeometry(sim) {
+      if(this.fieldKey===this.coilKey)return;
+      this.fieldKey=this.coilKey;
+      const field=mapField(sim);
+      this.paths=[];
+      for(const u of [.18,.44,.68,.83,1.13,1.42,1.77]){
+        const seed=sim.a*u;
+        const path=trace(field,seed,-1).reverse().concat(trace(field,seed,1).slice(1));
+        this.paths.push(path);
+      }
+      this.vectors=[];
+      for(let j=-4;j<=4;j++)for(let i=-4;i<=4;i++){
+        const x=i*.014,y=j*.018,d=field(x,y);
+        this.vectors.push([x,y,d]);
+      }
+    }
+    drawOverlay(sim,state,layers,phase,pv) {
+      if(!(layers.lines||layers.vectors||layers.magnitude||layers.eddy||layers.flow||layers.probes))return;
+      const g=this.gl,s=this.l;
+      const lines=[];
+      const cyan=[.013,.65,.91], teal=[.016,.68,.45], amber=[1,.28,.045], white=[.99,.83,.45];
+      const line=(a,b,color)=>lines.push(...a,...color,...b,...color);
+      const arrow=(a,b,c)=>{
+        line(a,b,c);
+        const dir=sub(b,a),r=Math.hypot(...dir);
+        if(r<.002)return;
+        const side=cross(norm(dir),Math.abs(dir[1]/r)>.90?[1,0,0]:[0,1,0]);
+        line(b,b.map((v,i)=>v-.29*dir[i]+.16*r*side[i]),c);
+        line(b,b.map((v,i)=>v-.29*dir[i]-.16*r*side[i]),c);
+      };
+      const world=(x,y,a)=>[x*Math.cos(a)*WORLD,CY+y*WORLD,x*Math.sin(a)*WORLD];
+      const stateAmp=Math.sqrt(2)*state.amps;
+      const bStrength=stateAmp*Math.cos(phase);
+      const bSign=bStrength>=0?1:-1;
+      if(state.amps>0&&(layers.lines||layers.vectors||layers.magnitude))this.fieldGeometry(sim);
+      if(state.amps>0&&layers.lines){
+        const fade=.25+.75*Math.abs(Math.cos(phase)), color=cyan.map(v=>v*fade);
+        for(const a of [0,Math.PI/2,Math.PI,3*Math.PI/2])for(const path of this.paths){
+          for(let i=1;i<path.length;i++)line(world(...path[i-1],a),world(...path[i],a),color);
+          for(let i=9;i<path.length-2;i+=29){
+            arrow(world(...path[i-bSign],a),world(...path[i+bSign],a),color);
+          }
+        }
+      }
+      if(state.amps>0&&(layers.magnitude||layers.vectors)){
+        for(const [x,y,d] of this.vectors){
+          const a=world(x,y,.33), raw=Math.hypot(...d);
+          if(layers.vectors){
+            const amp=Math.min(.18,.19*raw/sim.b0)*Math.cos(phase), n=norm(d);
+            const b=a.map((v,i)=>v+[n[0]*Math.cos(.33),n[1],n[0]*Math.sin(.33)][i]*amp);
+            arrow(a,b,teal);
+          }
+          if(layers.magnitude){
+            const m=clamp(raw*state.amps/.012,0,1), r=.023+.075*m;
+            const col=[.04+.89*m,.12+.35*m,.33+.53*(1-m)];
+            line([a[0]-r,a[1],a[2]],[a[0]+r,a[1],a[2]],col);
+            line([a[0],a[1]-r,a[2]],[a[0],a[1]+r,a[2]],col);
+          }
+        }
+      }
+      const [r,y,h]=this.block;
+      if(layers.eddy&&state.amps>0&&state.sigma>0){
+        // B=+cos(wt) along Y. Faraday: Eφ ∝ +sin(wt), with φ
+        // measured from +X towards −Z about the positive Y axis.
+        const sign=Math.sin(phase)>0?1:-1, color=amber.map(v=>v*(.16+.84*Math.abs(Math.sin(phase))));
+        for(const height of [-.34,-.17,0,.17,.34]){
+          const by=P.axialField(sim.a,sim.coils,sim.c.offset/1000+height*sim.h);
+          const a=1.027*r, col=color.map(v=>v*clamp(by/sim.b0,.08,1));
+          const at=f=>[a*Math.cos(f),y+h*height,-a*Math.sin(f)];
+          const count=96, arc=layers.section?Math.PI:TAU;
+          for(let i=1;i<=count;i++){
+            const f=arc*i/count, b=arc*(i-1)/count;
+            if(i%24===10)arrow(at(f-sign*.25),at(f+sign*.025),col);
+            if(i%24<18)line(at(b),at(f),col);
+          }
+        }
+      }
+      if(layers.flow){
+        for(let j=1;j<9;j++)for(let i=-3;i<=3;i++){
+          const x=i/4,z=j/10, eps=.05;
+          const tr=layers.section?sim.temperature(Math.abs(x+eps),z)-sim.temperature(Math.abs(x-eps),z):0;
+          const sample=layers.section?Math.abs(x):1;
+          const tz=sim.temperature(sample,z+eps)-sim.temperature(sample,z-eps);
+          const dx=-tr/(2*eps*r),dy=-tz/(2*eps*h), v=Math.hypot(dx,dy);
+          if(v<.035)continue;
+          const p=[x*r,y+(z-.5)*h,layers.section?.014:r*1.04*Math.sqrt(1-x*x)];
+          const a=.045+Math.min(.13,v*.014);
+          arrow(p,[p[0]+a*dx/v,p[1]+a*dy/v,p[2]],white);
+        }
+      }
+      if(layers.vectors&&state.amps>0){
+        const mag=Math.sin(phase),electric=[.57,.22,.97];
+        for(const z of [-.30,0,.30]){
+          const field=P.axialField(sim.a,sim.coils,sim.c.offset/1000+z*sim.h);
+          const voltsPerMeter=TAU*sim.c.freq*1000*(sim.r/2)*field*stateAmp*mag;
+          const a=.21*Math.tanh(voltsPerMeter/42);
+          for(let i=0;i<8;i++){
+            const f=i*TAU/8,x=Math.cos(f),w=-Math.sin(f);
+            const p=[r*x*1.14,y+h*z,r*w*1.14];
+            arrow(p,[p[0]+a*w,p[1],p[2]-a*x],electric);
+          }
+        }
+      }
+      if(layers.probes){
+        for(const p of [[r*1.01,y,0],[0,y+h*.501,0],[0,y,layers.section?.019:r*1.038]]){
+          const a=.035;
+          for(let i=0;i<3;i++){
+            const u=p.slice(),v=p.slice();u[i]-=a;v[i]+=a;line(u,v,white);
+          }
+        }
+      }
+      if(!lines.length)return;
+      g.useProgram(s.id);g.uniformMatrix4fv(s.u.pv,false,pv);
+      g.bindVertexArray(this.overlay.vao);g.bindBuffer(g.ARRAY_BUFFER,this.overlay.buf);
+      g.bufferData(g.ARRAY_BUFFER,new Float32Array(lines),g.DYNAMIC_DRAW);
+      g.enable(g.BLEND);g.blendFunc(g.SRC_ALPHA,g.ONE_MINUS_SRC_ALPHA);g.depthMask(false);
+      g.drawArrays(g.LINES,0,lines.length/6);g.depthMask(true);g.disable(g.BLEND);
+    }
+    render(sim,state,layers,dt,tick,lightMode,rotate,paused=false) {
+      const g=this.gl;
+      if(g.isContextLost())return;
+      this.build(sim);this.resize();
+      if(rotate)this.targetTheta+=dt*.32;
+      const ease=1-Math.exp(-dt*12);
+      this.theta+=(this.targetTheta-this.theta)*ease;
+      this.phi+=(this.targetPhi-this.phi)*ease;
+      this.dist+=(this.targetDist-this.dist)*ease;
+      const aspect=this.width/this.height, viewDist=this.dist*Math.max(1,.94/aspect);
+      const target=[0,1.50,0], eye=[Math.sin(this.theta)*Math.cos(this.phi)*viewDist,
+        target[1]+Math.sin(this.phi)*viewDist, Math.cos(this.theta)*Math.cos(this.phi)*viewDist];
+      const pv=multiply(perspective(aspect),look(eye,target));
+      const cut=layers.section||layers.skin||layers.internal, transparency=layers.transparent;
+      const solid=[...this.fixed,...this.objects,this.specimens[3],...(cut?[this.specimens[1],this.specimens[2]]:[this.specimens[0]])];
+      const showShadow=this.renderLevel>0&&this.shadowSupported;
+      const sk=[cut,transparency].join('/');
+      if(showShadow&&(this.shadowDirty||this.shadowKey!==sk)){
+        this.shadowKey=sk;this.shadowDirty=false;
+        g.bindFramebuffer(g.FRAMEBUFFER,this.shadowFBO);g.viewport(0,0,1024,1024);
+        g.clear(g.DEPTH_BUFFER_BIT);g.enable(g.DEPTH_TEST);g.enable(g.POLYGON_OFFSET_FILL);g.polygonOffset(1.4,2);
+        g.useProgram(this.d.id);g.uniformMatrix4fv(this.d.u.pv,false,this.lightPV);
+        for(const item of solid){
+          if(item.kind===4||item.kind===5||(transparency&&(item.kind===1||item.kind===2)))continue;
+          g.bindVertexArray(item.vao);g.drawArrays(g.TRIANGLES,0,item.count);
+        }
+        g.disable(g.POLYGON_OFFSET_FILL);
+      }
+      g.bindFramebuffer(g.FRAMEBUFFER,this.screen);g.viewport(0,0,this.width,this.height);
+      if(lightMode)g.clearColor(.20,.25,.32,1);else g.clearColor(.022,.035,.055,1);
+      g.clear(g.COLOR_BUFFER_BIT|g.DEPTH_BUFFER_BIT);
+      g.enable(g.DEPTH_TEST);g.useProgram(this.s.id);
+      const u=this.s.u;
+      g.uniformMatrix4fv(u.pv,false,pv);g.uniformMatrix4fv(u.lightPV,false,this.lightPV);
+      g.uniform3fv(u.eye,eye);g.uniform3fv(u.block,this.block);
+      g.uniform1f(u.mode,layers.skin?2:layers.thermal||layers.internal?1:0);
+      g.uniform1f(u.thermalOn,layers.thermal?1:0);g.uniform1f(u.internalOn,layers.internal?1:0);
+      g.uniform1f(u.lo,Math.min(sim.c.ambient,state.min));
+      g.uniform1f(u.hi,Math.max(sim.c.ambient+50,Math.ceil(state.max/50)*50));
+      g.uniform1f(u.lightMode,lightMode?1:0);g.uniform1f(u.shadowOn,showShadow?1:0);
+      g.uniform1f(u.amp,state.amps/320);g.uniform1f(u.skinDepth,Number.isFinite(state.delta)?state.delta/1000:1e6);
+      g.activeTexture(g.TEXTURE0);g.bindTexture(g.TEXTURE_2D,this.shadowTexture);g.uniform1i(u.depthMap,0);
+      g.activeTexture(g.TEXTURE1);g.bindTexture(g.TEXTURE_2D,this.temp);g.uniform1i(u.temperature,1);
+      this.tempData.set(sim.t);
+      g.texSubImage2D(g.TEXTURE_2D,0,0,0,P.NR,P.NZ,g.RED,g.FLOAT,this.tempData);
+      const draw=(item,alpha)=>{
+        g.uniform3fv(u.base,item.color);g.uniform4f(u.surface,item.metal,item.rough,item.emission,alpha);
+        g.uniform1f(u.kind,item.kind);g.bindVertexArray(item.vao);g.drawArrays(g.TRIANGLES,0,item.count);
+      };
+      for(const item of solid)if(!transparency||(item.kind!==1&&item.kind!==2))draw(item,1);
+      if(transparency){
+        g.disable(g.CULL_FACE);g.enable(g.BLEND);g.blendFunc(g.SRC_ALPHA,g.ONE_MINUS_SRC_ALPHA);g.depthMask(false);
+        for(const item of solid)if(item.kind===1||item.kind===2)draw(item,item.kind===1?.35:.23);
+        g.depthMask(true);g.disable(g.BLEND);
+      }
+      if(!paused)this.phase=(this.phase||0)+dt*2.4;
+      this.drawOverlay(sim,state,{...layers,section:cut},this.phase||0,pv);
+      g.bindFramebuffer(g.FRAMEBUFFER,null);g.disable(g.DEPTH_TEST);
+      g.useProgram(this.post.id);g.activeTexture(g.TEXTURE0);g.bindTexture(g.TEXTURE_2D,this.color);
+      const post=this.post.u,p=transform(pv,[0,this.block[1]+this.block[2]*.3,0]);
+      g.uniform1i(post.image,0);g.uniform2f(post.heat,.5+.5*p[0]/p[3],.5+.5*p[1]/p[3]);
+      g.uniform2f(post.stepSize,1/this.width,1/this.height);g.uniform1f(post.tick,tick);
+      g.uniform1f(post.hot,clamp((state.max-220)/600,0,1));
+      g.uniform1f(post.bloom,[0,.65,.94][this.renderLevel]);
+      g.bindVertexArray(this.empty);g.drawArrays(g.TRIANGLES,0,3);
+    }
+  }
+  globalThis.LabRenderer=Renderer;
+})();
+
+  </script>
+  <!-- app.js -->
+  <script>
+(() => {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const P = globalThis.LabPhysics, storeKey = 'induction-lab.settings.v1';
+  const sim = new P.Simulation();
+  let config = sim.c, state = sim.measure(false), running = false, power = false, started = false;
+  let rotating = false, expert = false, dirty = true, compareData = null, lastFrame = 0;
+  let accumulator = 0, nextSample = .24, lastUI = 0, lastCalibrate = 0, frameMs = 0, frameSamples = 0;
+  let history = [], historyStart = 0, lastToast, renderer, lastLayout = '';
+  const capacity = 28800;
+  const names = {
+    voltage:['입력 전압 상한','V RMS','등가 전원에서 코일에 인가할 수 있는 최대 전압'],
+    current:['목표 코일 전류','A RMS','전압과 전력 한도 내에서 전원이 맞추는 목표 전류'],
+    freq:['교류 주파수','kHz','주파수에 따라 와전류와 표피 깊이가 달라집니다'],
+    turns:['코일 감은 횟수','회','원형 고리 수. 코일의 자기장과 전기 저항이 함께 바뀝니다'],
+    radius:['코일 반지름','mm','코일 중심선까지의 반지름'],
+    pitch:['코일 간격','mm','이웃한 감김 사이의 축방향 거리'],
+    size:['시편 크기','%','기준 지름 34 mm, 길이 98 mm. 크기를 바꾸면 시편을 교체합니다'],
+    offset:['시편 위치','mm','코일 중심에 대한 위아래 위치. 양수는 위쪽입니다'],
+    ambient:['주변 온도','°C','시편과 열을 교환하는 주변 공기의 온도'],
+    cooling:['냉각 강도','W/m²·K','대류 열전달 계수. 높을수록 공기와 열이 빨리 이동합니다'],
+    speed:['시간 배속','×','실제 시간 1초당 진행되는 실험 시간']
+  };
+  const advanced = new Set(['voltage','turns','radius','pitch','size','offset','ambient','cooling']);
+  const presets = {
+    steel:['탄소강 기본 실험',{}],
+    surface:['고주파 표면 가열',{freq:175,current:285,voltage:90,material:'iron',turns:7,pitch:9,speed:5}],
+    deep:['저주파 침투 비교',{freq:6,current:285,voltage:90,material:'iron',turns:7,pitch:9,speed:5}],
+    carbon:['흑연 고온 가열',{freq:200,current:320,voltage:100,material:'graphite',turns:7,pitch:8,size:75,speed:8}],
+    cooling:['대류 냉각 비교',{freq:125,current:295,voltage:90,material:'steel',cooling:65,speed:6}],
+    dielectric:['유리 대조군',{freq:175,current:285,voltage:90,material:'glass',turns:7,pitch:9,speed:5}]
+  };
+  const options = {
+    lines:['3D 자기장 선','자유 공간 코일장의 방향을 따라 흐르는 선'],
+    magnitude:['자기장 세기 분포','측정 격자에서 파란색 → 주황색으로 RMS 세기 표시'],
+    eddy:['와전류 흐름','도체 시편에서 높이별 유도 전류의 회전 방향'],
+    internal:['금속 내부 온도','시편을 열어 내부 온도장을 색으로 표시'],
+    flow:['열전도 방향','온도 기울기로 계산한 따뜻한 곳에서 차가운 곳으로의 열 흐름'],
+    section:['단면 관찰','시편 앞 절반을 제거해 반지름과 높이 단면 노출'],
+    thermal:['열화상 카메라','계산된 표면 온도를 열화상 색상으로 표시'],
+    transparent:['투명 관찰','코일과 시편을 반투명하게 그려 가려진 부분 관찰'],
+    skin:['표피 효과','단면에서 J/Jₛ가 깊이에 따라 작아지는 모습'],
+    vectors:['전자기장 벡터','자기장 B(청록)와 차폐를 제외한 유도 전기장 E(보라)'],
+    probes:['온도 측정 지점','시편 표면·중심·상단 중심의 국부 온도']
+  };
+  const layers = Object.fromEntries(Object.keys(options).map(key => [key,false]));
+  const groups = {
+    temperature:['°C',[['max','최고',0],['avg','평균',1],['min','최저',2]]],
+    power:['W',[['input','입력',1],['absorbed','흡수',0]]],
+    energy:['J',[['energy','소비',1],['absEnergy','흡수 누적',0],['lossEnergy','냉각 누적',2]]],
+    loss:['W',[['loss','순 냉각 손실',2]]], efficiency:['%',[['efficiency','흡수 / 입력',0]]],
+    field:['mT RMS',[['b','코일 중심',1]]], rate:['°C/s',[['rate','평균 온도 변화율',0]]]
+  };
+  const colors = ['--hot','--cool','--green'];
+  const allMetric = [
+    ['min','최저 온도','°C',1],['input','입력 전력','W',1],['energy','소비 에너지','J',1],
+    ['absEnergy','누적 흡수 에너지','J',1],['lossEnergy','누적 냉각 손실','J',1],
+    ['stored','순 축열 에너지','J',1],['loss','순 냉각 손실','W',1],
+    ['efficiency','가열 효율','%',1],['rate','가열·냉각 속도','°C/s',2],
+    ['delta','표피 깊이 δ','mm',3],['amps','실제 코일 전류','A RMS',1],['volts','실제 입력 전압','V RMS',1],
+    ['sigma','전기전도율','MS/m',3],['k','열전도율','W/m·K',1],['mu','유효 상대 투자율','배',2]
+  ];
+  const toFixed = (v,d=1) => Number.isFinite(v) ? v.toFixed(d) : '—';
+  const sleep = () => new Promise(resolve => setTimeout(resolve,0));
+  const option = (value,label) => new Option(label,value);
+  const collect = () => history.length < capacity || !historyStart ? history : history.slice(historyStart).concat(history.slice(0,historyStart));
+  function record() {
+    const row = {...state,config};
+    if(history.length<capacity)history.push(row);
+    else{history[historyStart]=row;historyStart=(historyStart+1)%capacity;}
+  }
+  function chartRows() {
+    const n=Math.min(history.length,360), end=history.length===capacity?historyStart:history.length;
+    return Array.from({length:n},(_,i)=>history[(end-n+i+history.length)%history.length]);
+  }
+  function popup(message) {
+    $('toast').textContent=message;$('toast').hidden=false;
+    clearTimeout(lastToast);lastToast=setTimeout(()=>$('toast').hidden=true,2800);
+  }
+  function download(blob,name) {
+    const url=URL.createObjectURL(blob),a=document.createElement('a');
+    a.href=url;a.download=name;document.body.append(a);a.click();a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),1500);
+  }
+  function notifyRenderError(error) {
+    console.error(error);
+    $('render-error').hidden=false;
+    $('render-error').textContent='3D 화면을 열지 못했습니다. WebGL 2를 지원하는 브라우저에서 3D를 볼 수 있습니다. 실험 계산과 그래프는 계속 사용할 수 있습니다.';
+    $('screenshot').disabled=true;
+  }
+  try{renderer=new globalThis.LabRenderer($('scene'));}catch(error){notifyRenderError(error);}
+  function onContextLost(event){
+    event.preventDefault();renderer=null;notifyRenderError(new Error('WebGL context lost'));
+  }
+  function onContextRestored(){
+    try{
+      const old=$('scene'),replacement=old.cloneNode();
+      old.replaceWith(replacement);
+      replacement.addEventListener('webglcontextlost',onContextLost);
+      replacement.addEventListener('webglcontextrestored',onContextRestored);
+      renderer=new globalThis.LabRenderer(replacement);
+      renderer.quality=$('quality').value;
+      $('render-error').hidden=true;$('screenshot').disabled=false;dirty=true;
+    }catch(error){notifyRenderError(error);}
+  }
+  $('scene').addEventListener('webglcontextlost',onContextLost);
+  $('scene').addEventListener('webglcontextrestored',onContextRestored);
+  for(const [id,inputNames] of Object.entries(names)){
+    const [label,unit,description]=inputNames,[min,max,step]=P.ranges[id];
+    const row=document.createElement('div');row.className='slider'+(advanced.has(id)?' expert':'');row.id='row-'+id;
+    const l=document.createElement('label');l.htmlFor=id;l.append(label);
+    const value=document.createElement('output');value.id='value-'+id;value.htmlFor=id;l.append(value);
+    const field=document.createElement('input');
+    Object.assign(field,{id,type:'range',min,max,step,title:description});
+    field.setAttribute('aria-describedby',value.id);
+    field.addEventListener('input',()=>updateConfig({[id]:Number(field.value)},id==='size'));
+    row.append(l,field);$('sliders').append(row);
+  }
+  for(const [id,[name]] of Object.entries(P.materials)){
+    for(const select of ['material','material-a','material-b'])$(select).add(option(id,name));
+  }
+  $('preset').add(option('custom','사용자 설정'));
+  for(const [id,[name]] of Object.entries(presets))$('preset').add(option(id,name));
+  $('preset').value='steel';
+  for(const [key,[name,desc]] of Object.entries(options)){
+    const l=document.createElement('label');l.className='switch';l.title=desc;
+    const input=document.createElement('input');input.type='checkbox';input.id='layer-'+key;input.checked=layers[key];
+    const words=document.createElement('span');words.append(name);
+    const detail=document.createElement('small');detail.textContent=desc;words.append(detail);
+    input.addEventListener('change',()=>{layers[key]=input.checked;dirty=true;updateUI();});
+    l.append(input,words);$('layer-options').append(l);
+  }
+  for(const [id,label] of allMetric){
+    const group=document.createElement('div'),dt=document.createElement('dt'),dd=document.createElement('dd');
+    dt.textContent=label;dd.id='metric-'+id;group.append(dt,dd);$('telemetry').append(group);
+  }
+  function showControls(){
+    $('material').value=config.material;$('drive').value=config.drive;
+    const m=sim.m;
+    const electrical=Number.isFinite(m[4])?(1e-6/m[4]).toFixed(2)+' MS/m':'절연체';
+    $('material-data').textContent=electrical+' · '+m[3]+' W/m·K · '+m[2]+' J/kg·K'+(m[8]?' · 퀴리 '+m[8]+' °C':'');
+    $('specimen-name').textContent=m[0]+' 시편 · Ø '+(sim.r*2000).toFixed(1)+' mm';
+    for(const [id,[,unit]] of Object.entries(names)){
+      $(id).value=config[id];$('value-'+id).textContent=config[id]+' '+unit;
+      if(advanced.has(id))$('row-'+id).hidden=!expert;
+    }
+    if(config.drive==='voltage'){
+      $('row-current').hidden=!expert;
+      $('row-voltage').hidden=false;
+    }else $('row-current').hidden=false;
+    $('drive-wrap').hidden=!expert;
+    $('current').disabled=config.drive==='voltage';
+    $('basic').setAttribute('aria-pressed',String(!expert));
+    $('expert').setAttribute('aria-pressed',String(expert));
+  }
+  function reset(show=true) {
+    running=power=started=false;accumulator=0;nextSample=.24;
+    state=sim.reset(config);history=[];historyStart=0;record();
+    dirty=true;updateUI();plotLive();showControls();
+    if(show)popup('현재 조건으로 새 실험을 준비했습니다.');
+  }
+  function updateConfig(change,resetSpecimen=false){
+    const next=P.settings({...config,...change});
+    if(Object.keys(next).every(key=>next[key]===config[key]))return;
+    config=next;$('preset').value='custom';
+    if(resetSpecimen){reset(false);return;}
+    sim.configure(config);state=sim.measure(power);dirty=true;
+    showControls();updateUI();
+  }
+  function applyConditions(c,preset='custom'){
+    config=P.settings(c);$('preset').value=preset;reset(false);
+  }
+  $('basic').onclick=()=>{expert=false;showControls();};
+  $('expert').onclick=()=>{expert=true;showControls();};
+  $('material').onchange=()=>updateConfig({material:$('material').value},true);
+  $('drive').onchange=()=>updateConfig({drive:$('drive').value});
+  $('preset').onchange=()=>{
+    const id=$('preset').value;if(id==='custom')return;
+    applyConditions(presets[id][1],id);popup(presets[id][0]+' 조건을 불러왔습니다.');
+  };
+  for(const button of document.querySelectorAll('[data-panel]')){
+    button.onclick=()=>{
+      for(const other of document.querySelectorAll('[data-panel]')){
+        const active=other===button;other.setAttribute('aria-pressed',String(active));$(other.dataset.panel).hidden=!active;
+      }
+    };
+  }
+  $('start').onclick=()=>{
+    if(sim.limit){popup('시편 온도 한계에 도달했습니다. 초기화 후 다시 시작할 수 있습니다.');return;}
+    started=running=power=true;state=sim.measure(power);dirty=true;updateUI();
+  };
+  $('pause').onclick=()=>{
+    if(!started)return;
+    running=!running;accumulator=0;dirty=true;updateUI();
+  };
+  $('power').onclick=()=>{
+    if(!power)return;
+    power=false;running=true;started=true;state=sim.measure(false);dirty=true;updateUI();
+  };
+  $('reset').onclick=()=>reset();
+  $('guide').onclick=()=>$('guide-dialog').showModal();
+  const setTheme=theme=>{
+    document.documentElement.dataset.theme=theme;
+    $('theme').textContent=theme==='light'?'다크 모드':'라이트 모드';
+    dirty=true;plotLive();if(compareData&&$('compare-dialog').open)plotComparison();
+  };
+  $('theme').onclick=()=>{
+    const theme=document.documentElement.dataset.theme==='light'?'dark':'light';
+    setTheme(theme);try{localStorage.setItem('induction-lab.theme',theme);}catch{}
+  };
+  try{if(localStorage.getItem('induction-lab.theme')==='light')setTheme('light');}catch{}
+  $('quality').onchange=()=>{if(renderer)renderer.quality=$('quality').value;dirty=true;};
+  $('home-camera').onclick=()=>{renderer?.home();dirty=true;};
+  $('rotate').onclick=()=>{rotating=!rotating;$('rotate').setAttribute('aria-pressed',String(rotating));dirty=true;};
+  $('fullscreen').onclick=async()=>{
+    try{
+      if(document.fullscreenElement)await document.exitFullscreen();
+      else if($('viewport').requestFullscreen)await $('viewport').requestFullscreen();
+      else $('viewport').classList.toggle('expanded');
+    }catch{
+      $('viewport').classList.toggle('expanded');
+    }
+    dirty=true;
+  };
+  document.addEventListener('keydown',e=>{
+    if(e.key==='Escape')$('viewport').classList.remove('expanded');
+  });
+  $('screenshot').onclick=()=>{
+    if(!renderer)return;
+    const scene=$('scene');
+    try{
+      render(0,performance.now());
+      scene.toBlob(blob=>blob?download(blob,'induction-lab.png'):popup('PNG를 만들지 못했습니다.'),'image/png');
+    }catch{popup('PNG를 만들지 못했습니다.');}
+  };
+  const envelope=()=>({schema:1,conditions:config});
+  function importSettings(body){
+    if(body?.schema!==1||!body.conditions||typeof body.conditions!=='object'||
+       !Object.hasOwn(P.materials,body.conditions.material)||
+       !['current','voltage'].includes(body.conditions.drive)||
+       !Object.keys(P.ranges).every(key=>Number.isFinite(body.conditions[key])))throw Error('파일 형식');
+    applyConditions(body.conditions);
+  }
+  $('save').onclick=()=>{
+    try{localStorage.setItem(storeKey,JSON.stringify(envelope()));popup('현재 실험 조건을 저장했습니다.');}
+    catch{popup('브라우저에 저장할 수 없습니다. 설정 파일 내보내기를 사용하세요.');}
+  };
+  $('load').onclick=()=>{
+    try{
+      const value=localStorage.getItem(storeKey);
+      if(!value){popup('이 브라우저에 저장된 실험 조건이 없습니다.');return;}
+      importSettings(JSON.parse(value));popup('저장한 실험 조건을 불러왔습니다.');
+    }catch{popup('저장한 설정을 읽을 수 없습니다.');}
+  };
+  $('export').onclick=()=>download(new Blob([JSON.stringify(envelope(),null,2)],{type:'application/json'}),'induction-settings.json');
+  $('import').onclick=()=>$('file').click();
+  $('file').onchange=async()=>{
+    const f=$('file').files[0];if(!f)return;
+    try{
+      if(f.size>32000)throw Error('파일 크기');
+      importSettings(JSON.parse(await f.text()));popup('설정 파일을 불러왔습니다.');
+    }catch{popup('INDUCTION LAB 설정 JSON 파일을 선택하세요.');}
+    finally{$('file').value='';}
+  };
+  const csvKeys={
+    time:'time_s',max:'max_C',avg:'mean_C',min:'min_C',input:'input_W',absorbed:'absorbed_W',
+    energy:'input_energy_J',absEnergy:'absorbed_energy_J',lossEnergy:'cooling_energy_J',stored:'net_heat_J',
+    loss:'cooling_W',efficiency:'efficiency_percent',b:'coil_axis_mT_RMS',rate:'mean_rate_C_per_s',
+    delta:'skin_mm',amps:'coil_A_RMS',volts:'drive_V_RMS',sigma:'conductivity_S_m',k:'thermal_conductivity_W_mK',mu:'effective_mu_r'
+  };
+  const cfgKeys={material:'material',drive:'drive_mode',voltage:'voltage_limit_V_RMS',current:'current_target_A_RMS',
+    freq:'frequency_kHz',turns:'coil_turns',radius:'coil_radius_mm',pitch:'coil_pitch_mm',
+    size:'specimen_size_percent',offset:'specimen_offset_mm',ambient:'ambient_C',cooling:'convection_W_m2K',speed:'speed_x'};
+  $('csv').onclick=()=>{
+    const rows=collect().slice();
+    if(state.time-rows.at(-1).time>.001)rows.push({...state,config});
+    const lines=[Object.values(csvKeys).concat(Object.values(cfgKeys)).join(',')];
+    for(const row of rows)lines.push(Object.keys(csvKeys).map(k=>Number.isFinite(row[k])?row[k].toFixed(5):'')
+      .concat(Object.keys(cfgKeys).map(k=>row.config[k])).join(','));
+    download(new Blob(['\ufeff',lines.join('\r\n')],{type:'text/csv;charset=utf-8'}),'induction-data.csv');
+  };
+  function updateUI(){
+    for(const [id,unit,d] of [['max','°C',1],['avg','°C',1],['absorbed','W',0],['b','mT RMS',1]]){
+      const el=$(id),small=document.createElement('small');small.textContent=unit;
+      el.replaceChildren(toFixed(state[id],d)+' ',small);
+    }
+    for(const [id,,unit,d] of allMetric){
+      const v=id==='sigma'?state[id]/1e6:state[id];
+      $('metric-'+id).textContent=(Number.isFinite(v)?toFixed(v,d)+' '+unit:'해당 없음');
+    }
+    $('clock').textContent='t = '+state.time.toFixed(2)+' s';
+    $('drive-state').textContent=toFixed(state.volts)+' V RMS  /  '+toFixed(state.amps)+' A RMS  ·  '+toFixed(state.input,0)+' W';
+    $('status').textContent=state.limit?'시편 온도 한계 · 냉각 중':!started?'대기 중':!running?'일시정지':power?'전원 켜짐':'전원 꺼짐 · 냉각 중';
+    $('signal').dataset.state=running?(power?'on':'cool'):'idle';
+    $('start').textContent=started?'▶ 전원 켜기':'▶ 실험 시작';
+    $('start').disabled=(power&&running)||state.limit;
+    $('pause').textContent=running||!started?'Ⅱ 일시정지':'▶ 재개';$('pause').disabled=!started;
+    $('power').disabled=!power;
+    $('probe-readings').hidden=!layers.probes;
+    if(layers.probes)$('probe-readings').textContent='중심 '+toFixed(sim.temperature(0,.5))+' °C\n중간 표면 '+toFixed(sim.temperature(1,.5))+' °C\n상단 중심 '+toFixed(sim.temperature(0,1))+' °C';
+    const legend=$('view-legend');legend.hidden=!(layers.thermal||layers.internal||layers.section||layers.skin||layers.magnitude);
+    const lo=Math.min(config.ambient,state.min),hi=Math.max(config.ambient+50,Math.ceil(state.max/50)*50);
+    const label=layers.skin&&state.sigma===0?'표피 효과 · 절연체':layers.skin?'표피 깊이 δ '+toFixed(state.delta,3)+' mm · J/Jₛ':
+      layers.thermal||layers.internal||layers.section?toFixed(lo,0)+' – '+toFixed(hi,0)+' °C': '0 – 12+ mT RMS';
+    if(!legend.hidden){
+      const bar=document.createElement('em');
+      if(layers.skin)bar.style.background='linear-gradient(90deg,#18283b,#e57726)';
+      if(layers.magnitude&&!(layers.thermal||layers.internal||layers.section||layers.skin))bar.style.background='linear-gradient(90deg,#316bd7,#e9984e)';
+      legend.replaceChildren(label,bar);
+      if(layers.skin&&(layers.internal||layers.thermal)){
+        const temperatureBar=document.createElement('em');
+        legend.append(toFixed(lo,0)+' – '+toFixed(hi,0)+' °C',temperatureBar);
+      }
+    }
+    const waiting=(layers.lines||layers.vectors||layers.magnitude||layers.eddy)&&state.amps===0;
+    $('overlay-note').hidden=!waiting;
+    if(waiting)$('overlay-note').textContent='코일 전원을 켜면 전자기 시각화가 표시됩니다.';
+    else if(layers.eddy&&state.sigma===0){
+      $('overlay-note').hidden=false;$('overlay-note').textContent='이 시편은 절연체 모델이라 와전류가 흐르지 않습니다.';
+    }
+  }
+  function graph(canvas,rows,group,legend=null){
+    const [unit,series]=group,style=getComputedStyle(document.documentElement);
+    if(legend){
+      const fragments=series.map(([,name,index])=>{
+        const fragment=document.createElement('span'),swatch=document.createElement('i');
+        swatch.style.background=style.getPropertyValue(colors[index]);fragment.append(swatch,name);return fragment;
+      });
+      legend.replaceChildren(...fragments);
+    }
+    const w=canvas.clientWidth,h=canvas.clientHeight;
+    if(!w||!h||!rows.length)return;
+    const dpr=Math.min(2,devicePixelRatio||1);
+    const px=Math.round(w*dpr),py=Math.round(h*dpr);
+    if(canvas.width!==px||canvas.height!==py){canvas.width=px;canvas.height=py;}
+    const ctx=canvas.getContext('2d');
+    ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);
+    const left=w<410?48:60,top=22,right=w-14,bottom=h-23;
+    const first=rows[0].time,last=rows.at(-1).time,end=Math.max(first+.99,last);
+    let lo=Infinity,hi=-Infinity;
+    for(const [key] of series)for(const row of rows){lo=Math.min(lo,row[key]);hi=Math.max(hi,row[key]);}
+    const pad=Math.max((hi-lo)*.10,unit==='°C'?2:unit==='°C/s'?.1:1);
+    if(lo>=0&&unit!=='°C')lo=Math.max(0,lo-pad);
+    else lo-=pad;
+    hi+=pad;
+    const x=t=>left+(right-left)*(t-first)/(end-first),y=v=>bottom-(v-lo)/(hi-lo)*(bottom-top);
+    ctx.font='10px Consolas, monospace';ctx.textAlign='right';
+    ctx.fillStyle=style.getPropertyValue('--muted');
+    ctx.fillText(unit,left-7,12);
+    ctx.strokeStyle=style.getPropertyValue('--line');ctx.lineWidth=1;
+    for(let i=0;i<=4;i++){
+      const yy=top+(bottom-top)*i/4,v=hi-i*(hi-lo)/4;
+      ctx.beginPath();ctx.moveTo(left,yy);ctx.lineTo(right,yy);ctx.stroke();
+      ctx.fillText(Math.abs(v)>=1000?(v/1000).toFixed(1)+'k':toFixed(v,hi-lo<20?1:0),left-6,yy+3);
+    }
+    for(let i=0;i<=4;i++){
+      const xx=left+(right-left)*i/4;
+      ctx.beginPath();ctx.moveTo(xx,top);ctx.lineTo(xx,bottom);ctx.stroke();
+      ctx.textAlign=i===0?'left':i===4?'right':'center';
+      ctx.fillText(toFixed(first+(end-first)*i/4,end-first<6?1:0)+' s',xx,bottom+15);
+    }
+    for(const [key,,index] of [...series].reverse()){
+      ctx.strokeStyle=ctx.fillStyle=style.getPropertyValue(colors[index]);
+      ctx.lineWidth=1.8;ctx.beginPath();
+      if(rows.length===1){ctx.arc(x(first)+3,y(rows[0][key]),2.8,0,Math.PI*2);ctx.fill();continue;}
+      for(let i=0;i<rows.length;i++){const row=rows[i];if(i===0)ctx.moveTo(x(row.time),y(row[key]));else ctx.lineTo(x(row.time),y(row[key]));}
+      ctx.stroke();
+    }
+  }
+  function plotLive(){
+    const rows=chartRows();
+    if(rows.length&&state.time-rows.at(-1).time>.001)rows.push(state);
+    graph($('chart'),rows,groups[$('metric').value],$('graph-legend'));
+  }
+  $('metric').onchange=plotLive;
+  $('chart').addEventListener('pointermove',e=>{
+    const rows=chartRows();if(!rows.length)return;
+    const [unit,series]=groups[$('metric').value],r=e.target.getBoundingClientRect();
+    const left=r.width<410?48:60;
+    const v=(e.clientX-r.left-left)/Math.max(1,r.width-14-left);
+    const i=Math.min(rows.length-1,Math.max(0,Math.round(v*(rows.length-1)))),row=rows[i];
+    $('chart-value').hidden=false;
+    $('chart-value').textContent=toFixed(row.time,2)+' s · '+series.map(([key,label])=>label+' '+toFixed(row[key])+' '+unit).join(' · ');
+  });
+  $('chart').addEventListener('pointerleave',()=>$('chart-value').hidden=true);
+  $('compare').onclick=()=>{
+    $('material-a').value=config.material;$('material-b').value=config.material==='copper'?'steel':'copper';
+    $('compare-dialog').showModal();compareData=null;$('compare-result').textContent='';$('compare-run').click();
+  };
+  function plotComparison(){
+    if(!compareData)return;
+    graph($('compare-chart'),compareData,['°C',[['a','첫 번째',0],['b','두 번째',1]]]);
+  }
+  $('compare-run').onclick=async()=>{
+    const button=$('compare-run');button.disabled=true;$('compare-result').textContent='30초 실험을 계산 중입니다.';
+    try{
+      const a=new P.Simulation({...config,material:$('material-a').value});
+      const b=new P.Simulation({...config,material:$('material-b').value});
+      const result=[{time:0,a:a.avg,b:b.avg}];
+      for(let i=1;i<=750;i++){
+        a.step(true);b.step(true);
+        if(i%15===0)result.push({time:i*P.DT,a:a.avg,b:b.avg});
+        if(i%75===0)await sleep();
+      }
+      compareData=result;plotComparison();
+      $('compare-result').replaceChildren();
+      for(const [s,color] of [[a,0],[b,1]]){
+        const div=document.createElement('div'),stats=s.measure(true);
+        div.style.color='var('+colors[color]+')';
+        div.textContent=s.m[0]+' · 평균 '+toFixed(stats.avg)+' °C / 최고 '+toFixed(stats.max)+' °C / 누적 흡수 '+toFixed(stats.absEnergy,0)+' J';
+        $('compare-result').append(div);
+      }
+    }catch(error){
+      console.error(error);$('compare-result').textContent='비교 계산을 완료하지 못했습니다.';
+    }finally{button.disabled=false;}
+  };
+  function render(dt,tick){
+    renderer?.render(sim,state,layers,dt,tick/1000,document.documentElement.dataset.theme==='light',rotating,!running);
+  }
+  function frame(now){
+    requestAnimationFrame(frame);
+    const dt=(now-(lastFrame||now))/1000;
+    lastFrame=now;
+    if(document.hidden)return;
+    if(running){
+      accumulator+=Math.min(dt,.10)*config.speed;
+      for(let count=0;accumulator+1e-9>=P.DT&&count<30;count++){
+        sim.step(power);accumulator=Math.max(0,accumulator-P.DT);
+        if(sim.limit&&power){power=false;popup('시편 온도 한계에 도달해 전원을 차단했습니다.');}
+        if(sim.time+1e-6>=nextSample){
+          state=sim.measure(power);record();nextSample+=.24;
+        }
+      }
+      state=sim.measure(power);
+    }
+    const c=$('scene'),layout=c.clientWidth+'x'+c.clientHeight;
+    if(layout!==lastLayout){dirty=true;lastLayout=layout;plotLive();}
+    const motion=renderer&&(Math.abs(renderer.theta-renderer.targetTheta)+Math.abs(renderer.phi-renderer.targetPhi)+
+      Math.abs(renderer.dist-renderer.targetDist)>.003);
+    const active=dirty||running||rotating||motion||state.max>221;
+    if(renderer&&active){
+      try{render(Math.min(dt,.1),now);}
+      catch(error){renderer=null;notifyRenderError(error);}
+      if(dt>0&&dt<.3){
+        frameMs=frameSamples?frameMs*.93+dt*70:dt*1000;
+        frameSamples++;
+      }
+      dirty=false;
+    }
+    if(now-lastUI>180){
+      lastUI=now;
+      if(running){updateUI();plotLive();}
+      $('frame-rate').textContent=!renderer?'3D 비활성':active&&frameMs>0?Math.round(1000/frameMs)+' FPS · '+toFixed(frameMs)+' ms':'렌더 대기';
+    }
+    if(renderer&&frameSamples>=100&&now-lastCalibrate>3000){
+      lastCalibrate=now;frameSamples=0;
+      if(renderer.quality==='auto'){
+        if(frameMs>28&&renderer.level>0)renderer.level--;
+        else if(frameMs<17&&renderer.level<2)renderer.level++;
+      }
+    }
+  }
+  document.addEventListener('visibilitychange',()=>{lastFrame=0;accumulator=0;});
+  reset(false);requestAnimationFrame(frame);
+})();
+
+  </script>
+</body>
+</html>
