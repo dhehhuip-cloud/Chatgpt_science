@@ -2,16 +2,17 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
-<title>PROJECT: GRAVITY</title>
+<title>PROJECT: GRAVITY · Containment</title>
 <style>
 :root{color-scheme:dark;--ice:#95fff3;--muted:#a3bac2;--line:#41626780;--bg:#071013;font-family:Inter,"Segoe UI",system-ui,sans-serif}
 *{box-sizing:border-box}body{margin:0;overflow:hidden;background:#071013;color:#edfdfa;touch-action:none}canvas{width:100%;height:100%;display:block;position:absolute;inset:0}button,select,input{font:inherit}button{border:1px solid #729c9d88;background:#101f24;color:#eefffb;padding:.75em 1.15em;cursor:pointer;letter-spacing:.045em}button:hover,button:focus-visible{border-color:var(--ice);background:#1a363b}button.primary{background:#a1ffee;color:#071818;border-color:#a1ffee;font-weight:800}button.primary:hover{background:#ddfff9}button[hidden],[hidden]{display:none!important}.mono{font:600 11px/1.45 Consolas,monospace;letter-spacing:.17em;text-transform:uppercase}.overlay{position:fixed;inset:0;display:flex;align-items:center;overflow:auto;padding:clamp(22px,7vw,120px);background:linear-gradient(90deg,#050b10f4 0%,#071217d9 33%,#07121744 80%),linear-gradient(0deg,#04090de0,transparent 40%)}.panel{max-width:680px;margin:auto 0}.mark{color:var(--ice);display:flex;align-items:center;gap:12px}.mark::before{content:"";width:20px;height:13px;background:repeating-linear-gradient(120deg,var(--ice) 0 3px,transparent 4px 7px)}h1{font-size:clamp(52px,10vw,148px);line-height:.79;letter-spacing:-.09em;margin:.24em 0 .22em;font-weight:900}h1 small{display:block;font:600 .19em/1.25 Consolas,monospace;letter-spacing:.34em;margin-left:.23em;margin-bottom:.32em;color:#bcd8de}.sub{max-width:420px;line-height:1.65;color:#c3d4d8;margin:0 0 1.4em}.buttons{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:1.25em}.legend{color:#a6b9c1;line-height:1.7;font-size:12px}.frame{position:fixed;inset:13px;border:1px solid #93fff222;pointer-events:none}.footer{position:fixed;bottom:25px;right:28px;color:#92b4bd}.vignette{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 52%,#02070c88 100%)}#hud{position:fixed;inset:0;pointer-events:none;padding:clamp(12px,3vw,34px)}.hudrow{display:flex;gap:12px;justify-content:space-between;align-items:flex-start}.console{border-top:2px solid var(--ice);padding:10px 13px;background:#061016cf;max-width:min(72vw,440px)}.console b{display:block;font-size:17px;margin:2px 0 4px}.console span:not(.mono){display:block;font-size:13px;color:#c1d3d8;line-height:1.4}.meter{color:var(--ice);text-align:right}.meter button{margin-top:6px;pointer-events:auto;padding:.35em .6em}.cross{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:15px;height:15px;border:1px solid #d8faffaa;border-radius:50%;display:grid;place-items:center}.cross::after{content:"";width:3px;height:3px;background:white;border-radius:50%}.cross.active{border-color:var(--ice);box-shadow:0 0 14px #83fff688}#prompt{position:absolute;top:calc(50% + 24px);left:50%;transform:translateX(-50%);white-space:nowrap;color:#dcfff8;background:#051015d9;padding:6px 9px;font-size:13px}#prompt:empty{display:none}#notice{position:absolute;top:25%;left:50%;transform:translateX(-50%);text-align:center;color:var(--ice);background:#061318e8;border-left:2px solid var(--ice);padding:10px 15px;max-width:85vw;width:max-content}#notice:empty{display:none}.paused{background:#040a0ee6;justify-content:center}.dialog{width:min(100%,460px);border:1px solid var(--line);border-top:3px solid var(--ice);padding:clamp(18px,4vw,32px);background:#101c23}.dialog h2{font-size:clamp(24px,6vw,40px);margin:.15em 0 .5em}.dialog label{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:12px 0;color:#d1e0e2}select{background:#131f28;padding:5px;max-width:52%}input[type=range]{width:47%;accent-color:var(--ice)}.dialog .buttons{margin:18px 0 0}#touch{position:fixed;inset:0;pointer-events:none}#pad{position:absolute;left:5%;bottom:max(5%,env(safe-area-inset-bottom));width:116px;height:116px;border:1px solid #a1ffee77;border-radius:50%;background:#04111670;pointer-events:auto}#knob{position:absolute;left:50%;top:50%;width:44px;height:44px;border-radius:50%;transform:translate(-50%,-50%);background:#b4ffea42;border:1px solid #acffefb0;pointer-events:none}.touchActions{position:absolute;right:4%;bottom:max(5%,env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(2,auto);gap:6px}.touchActions button{pointer-events:auto;background:#0b222bc9;padding:.6em .8em;font-size:13px}.touchActions button.on{color:#071818;background:var(--ice)}@media(max-height:480px){.overlay{padding:18px 26px}.footer{display:none}.dialog{padding:14px}.dialog label{margin:5px 0}.dialog .buttons{margin-top:9px}#pad{width:89px;height:89px}.console{padding:5px 8px}}
+#transition{position:fixed;inset:0;z-index:8;pointer-events:none;background:#04090d;opacity:0;transition:opacity .65s ease-out;display:grid;place-items:center}#transition.active{opacity:1;transition:none}#transition span{color:#c2e8e8;letter-spacing:.18em;font:600 12px monospace}#stageSelect{background:#101d24;color:#d7e8e9;border:1px solid #41626780;max-width:100%;padding:.6em}#chapter{font-size:11px;letter-spacing:.16em;color:#8aaeb4;margin:0 0 12px}#hud .console{background:#071116e8;border-top-width:1px}.vignette{background:radial-gradient(ellipse at center,transparent 52%,#01050860 100%)}@media(max-width:600px){#prompt{max-width:85vw;white-space:normal;text-align:center}.console span:not(.mono){font-size:11px}}
 </style>
 </head>
 <body>
-<div class="vignette"></div>
+<div class="vignette"></div><div id="transition" aria-hidden="true"><span id="transitionLabel"></span></div>
 <div id="hud" hidden><div class="hudrow"><div class="console"><div id="sector" class="mono"></div><b id="objective"></b><span id="hint"></span></div><div class="console meter mono"><div id="perf"></div><div id="field"></div><button id="pauseButton" aria-label="일시 정지">Ⅱ</button></div></div><div id="notice" role="status"></div><div class="cross" id="cross"></div><div id="prompt"></div></div>
-<section id="menu" class="overlay"><div class="frame"></div><div class="panel"><div class="mark mono">Gravitational Systems Division</div><h1><small>PROJECT:</small>GRAVITY</h1><p class="sub">중력 실험이 멈추고 시설이 폐쇄됐다. 열다섯 개의 격리 구역을 통과해 지상으로 탈출하라.</p><div class="buttons"><button id="start" class="primary" disabled>로딩 중…</button><button id="resumeSave" hidden>체크포인트 계속</button><button id="settings">설정</button></div><div class="legend" id="controls"></div><p id="loadError" role="alert"></p></div><div class="footer mono">Facility 07 / Lockdown</div></section>
+<section id="menu" class="overlay"><div class="frame"></div><div class="panel"><div class="mark mono">Gravitational Systems Division</div><h1><small>PROJECT:</small>GRAVITY</h1><p class="sub">중력 실험이 멈추고 시설이 폐쇄됐다. 열다섯 개의 격리 구역을 통과해 지상으로 탈출하라.</p><div class="buttons"><button id="start" class="primary" disabled>로딩 중…</button><button id="resumeSave" hidden>체크포인트 계속</button><button id="settings">설정</button></div><p id="chapter" class="mono">CONTAINMENT PROTOCOL / 15 SECTORS</p><div class="buttons"><select id="stageSelect" aria-label="해금된 구역 선택"></select><button id="stagePlay">구역 선택</button></div><div class="legend" id="controls"></div><p id="loadError" role="alert"></p></div><div class="footer mono">Facility 07 / Lockdown</div></section>
 <section id="pause" class="overlay paused" hidden><div class="dialog"><div class="mark mono">Facility Terminal</div><h2>일시 정지</h2><div class="buttons"><button id="continue" class="primary">계속</button><button id="restart">구역 재시작</button><button id="pauseSettings">설정</button><button id="home">메인 메뉴</button></div></div></section>
 <section id="config" class="overlay paused" hidden><div class="dialog"><div class="mark mono">Facility Terminal</div><h2>설정</h2><label for="quality">그래픽 품질<select id="quality"><option value="auto">자동</option><option value="high">높음</option><option value="mid">중간</option><option value="low">낮음</option></select></label><label for="sensitivity">시점 감도 <input type="range" id="sensitivity" min="0.45" max="2.5" step=".05" value="1"></label><label for="volume">음량 <input type="range" id="volume" min="0" max="1" step=".01" value=".55"></label><div class="buttons"><button id="back" class="primary">돌아가기</button></div></div></section>
 <section id="success" class="overlay paused" hidden><div class="dialog"><div class="mark mono">Extraction Confirmed</div><h2>탈출 완료</h2><p id="result" class="sub"></p><div class="buttons"><button id="again" class="primary">다시 플레이</button><button id="successHome">메인 메뉴</button></div></div></section>
@@ -42,7 +43,7 @@ const stages = [
   {code:'04 / VECTOR', name:'중력 벡터', hint:'단말기로 상자를 오른쪽 벽의 센서까지 보내세요. 안전화로 플레이어는 바닥에 고정됩니다.', color:0xc5a4ff},
   {code:'05 / TRANSIT', name:'격리교 통과', hint:'움직이는 발판에 올라 반대편으로 건너세요. 끝의 단말기가 다음 구역의 문을 엽니다.', color:0xffce79},
   {code:'06 / BALANCE',name:'균형 인증',hint:'무거운 청록 상자는 왼쪽, 가벼운 황색 상자는 오른쪽 압력판에 놓으세요.',color:0x70dcca},
-  {code:'07 / SEQUENCE',name:'신호 복원',hint:'단말기를 A → C → B 순서로 작동시키세요. 잘못 누르면 초기화됩니다.',color:0x8dbaff},
+  {code:'07 / SEQUENCE',name:'신호 복원',hint:'입구 왼쪽의 복구 기록을 읽고 세 단말기를 올바른 순서로 작동시키세요.',color:0x8dbaff},
   {code:'08 / PRECISION',name:'정밀 적재',hint:'작은 상자를 높은 받침 위에 안정적으로 내려놓으세요.',color:0xffbc80},
   {code:'09 / DUAL IMPACT',name:'이중 충격',hint:'두 표적을 각각 상자로 던져 맞히세요. 순서는 자유입니다.',color:0xff927a},
   {code:'10 / LOW CLEARANCE',name:'저상 통로',hint:'앉아서 낮은 통로를 통과한 뒤 반대편 단말기를 작동시키세요.',color:0x99e9bb},
@@ -52,6 +53,7 @@ const stages = [
   {code:'14 / SORT',name:'삼중 분류',hint:'세 상자를 같은 색의 압력판에 각각 내려놓으세요.',color:0x93ebee},
   {code:'15 / EXTRACTION',name:'최종 격리 해제',hint:'상자를 압력판에 놓고, 표적에 다른 상자를 던진 뒤 최종 단말기를 작동시키세요.',color:0xffcf8c}
 ];
+const narratives=['시설 07. 비상 전원으로만 운영 중입니다.','자동 적재 시스템이 정지했습니다.','격리 셔터를 수동으로 복구합니다.','중력장이 불안정합니다. 안전화는 정상입니다.','정비 통로의 운송 장치만 작동합니다.','하중 기록을 복원합니다.','제어 신호가 손실됐습니다. 복구 순서를 확인하세요.','정밀 시험동에 접근합니다.','두 개의 독립 회로가 차단됐습니다.','주 통로가 폐쇄됐습니다. 정비 개구부를 이용하세요.','바닥 구조가 무너졌습니다. 안전한 발판만 이용하세요.','중력 발생기의 극성이 뒤집혔습니다.','예비 전원이 불안정합니다.','세 안정화 모듈을 원위치시키세요.','중앙 중력 코어를 정지시키고 시설을 벗어나세요.'];
 const storage = {
   get(key,fallback) { try { return JSON.parse(localStorage.getItem('gravity:'+key)) ?? fallback; } catch { return fallback; } },
   set(key,value) { try { localStorage.setItem('gravity:'+key,JSON.stringify(value)); } catch {} }
@@ -65,7 +67,7 @@ renderer.domElement.id='viewport';
 document.body.prepend(renderer.domElement);
 renderer.outputEncoding=THREE.sRGBEncoding;
 renderer.toneMapping=THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure=1.23;
+renderer.toneMappingExposure=1.08;
 renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 const camera=new THREE.PerspectiveCamera(71,1,.07,85);
 camera.rotation.order='YXZ';
@@ -73,7 +75,7 @@ let scene,world,player,door,room,stage=0,solved=false,wasGrounded=false,held=nul
 let yaw=0,pitch=0,viewHeight=1.56,crouch=false,sprint=false, mode='menu',returnMode='menu';
 let field=0,strong=false,elapsed=0,stageTime=0,accumulator=0,retries=0,runTime=0,jumpQueued=false;
 let sound,master,soundBed,ambientFilter,lastStep=0,lastHit=0,nextNotice=0,feetBefore=0;
-let composer,bloom,renderPass,shadowLight,dirtyShadow=true;
+let composer,bloom,renderPass,gradePass,shadowLight,dirtyShadow=true,transitionToken=0;
 const ray=new THREE.Raycaster(), look=new THREE.Vector3();
 const keys=new Set(), stick={x:0,y:0}, fixed=1/120;
 const canvas=renderer.domElement;
@@ -108,8 +110,8 @@ function tone(freq,end,duration,volume,type='sine',position=null){
   oscillator.start();oscillator.stop(t+duration+.03);
 }
 function cue(message,duration=2.7){$('notice').textContent=message;nextNotice=elapsed+duration;}
-function checkpoint(index){storage.set('checkpoint',index);updateContinue();}
-function updateContinue(){const saved=storage.get('checkpoint',-1);$('resumeSave').hidden=!Number.isInteger(saved)||saved<0||saved>=stages.length;}
+function checkpoint(index){storage.set('checkpoint',index);if(index>=0)storage.set('highest',Math.max(index,Number(storage.get('highest',0))||0));updateContinue();}
+function updateContinue(){const saved=storage.get('checkpoint',-1);$('resumeSave').hidden=!Number.isInteger(saved)||saved<0||saved>=stages.length;const highest=Math.floor(clamp(Math.max(Number(storage.get('highest',0))||0,Number(saved)||0),0,stages.length-1));const sel=$('stageSelect'),prev=Number(sel.value)||0;sel.replaceChildren();for(let i=0;i<=highest;i++){const opt=document.createElement('option');opt.value=i;opt.textContent=stages[i].code+' · '+stages[i].name;sel.append(opt);}sel.value=String(Math.min(prev,highest));}
 
 const texCache=new Map(), geoCache=new Map();
 function material(color,metalness=.36,roughness=.52,map=null){return new THREE.MeshStandardMaterial({color,metalness,roughness,map});}
@@ -224,7 +226,7 @@ function crate(x,y,z,size,mass,color,tag=''){
     }
     if(speed>1.6 && elapsed-lastHit>.10){lastHit=elapsed;tone(96+mass*2,42,.19,clamp(speed*.024,.035,.28),'triangle',body.position);}
   });
-  const item={body,group,size:s,tag};room.crates.push(item);return item;
+  const item={body,group,size:s,tag,spawn:new CANNON.Vec3(x,y,z)};room.crates.push(item);return item;
 }
 function createDoor(){
   const mat=room.frame;
@@ -265,7 +267,7 @@ function shell(){
       box(.16,2.75,3.82,r.wall,x,1.55,z);
       box(.19,.79,3.82,r.frame,x,4.38,z);
       box(.27,2.0,3.75,r.dark,x,5.6,z);
-      if(z%8===2||z%8===-6){
+      if((z%8===2||z%8===-6)&&![6,9,12,14].includes(stage)){
         box(.23,2.15,2.78,r.frame,x-side*.055,2.79,z);
         box(.24,1.8,2.46,r.glass,x-side*.069,2.79,z);
         for(const i of [-.81,0,.81])box(.25,1.82,.028,r.dark,x-side*.083,2.79,z+i);
@@ -275,7 +277,7 @@ function shell(){
       box(.76,.82,.42,r.dark,x-side*.21,.46,z-1.92);
       strip(.042,.74,.095,x-side*.55,4.12,z-1.92,r.soft);
     }
-    for(const y of [4.95,5.19,5.34])cylinder(y===4.95?.085:.048,24,r.pipe,side*8.3,y,-1,'z');
+    for(const y of [4.95,5.19])cylinder(y===4.95?.085:.048,24,r.pipe,side*8.3,y,-1,'z');
     strip(.042,.10,21,side*8.73,.24,-.3,r.soft);
     box(.45,.23,23,r.frame,side*8.65,.115,-.4);
     for(let z=-9;z<11;z+=4.6){
@@ -294,9 +296,39 @@ function shell(){
   }
   sign(stages[stage].code.split(' / ')[1],'CONTAINMENT DIVISION',-6.1,3.2,-11.518,3.3,1.12);
   createDoor();
+  architecture();
+}
+function architecture(){
+ const r=room;
+ if([0,1,5,7,13].includes(stage)){
+  for(const x of [-7.9,7.9]){
+   solid(.75,2.9,7.8,r.frame,x,1.45,1.5);
+   box(.12,2.25,7.2,r.glass,x+(x<0?.43:-.43),1.52,1.5);
+   strip(.055,.05,6.9,x+(x<0?.51:-.51),.43,1.5,r.soft);
+  }
+ }else if([2,8].includes(stage)){
+  for(const x of [-6.7,6.7]){
+   solid(2.1,6.05,.8,r.frame,x,3.025,-6.4);
+   strip(.075,4.9,.05,x,3,-5.96,r.soft);
+  }
+ }else if([6,12].includes(stage)){
+  for(const x of [-7.8,7.8]){
+   solid(.9,5.55,7.4,r.dark,x,2.8,-2);
+   strip(.05,.08,6.8,x+(x<0?.48:-.48),4.9,-2,r.light);
+  }
+ }else if(stage===9){
+  solid(7.6,.24,3.9,r.frame,0,3.15,4.5);
+  strip(6.8,.035,.09,0,3.01,5.5,r.soft);
+ }
+ if([4,10].includes(stage)){
+  for(const x of [-5.9,5.9]){
+   box(.24,.24,9,r.frame,x,4.6,-1.8);
+   strip(.08,.045,8.7,x,4.45,-1.8,r.soft);
+  }
+ }
 }
 function makeParticles(){
-  const count=300, points=new Float32Array(count*3);
+  const count=120, points=new Float32Array(count*3);
   for(let i=0;i<count;i++){points[i*3]=(Math.random()-.5)*17;points[i*3+1]=Math.random()*6.3;points[i*3+2]=(Math.random()-.5)*23;}
   const geometry=new THREE.BufferGeometry();geometry.setAttribute('position',new THREE.BufferAttribute(points,3));
   const material=new THREE.PointsMaterial({color:stages[stage].color,size:.023,transparent:true,opacity:.35,blending:THREE.AdditiveBlending,depthWrite:false});
@@ -373,7 +405,7 @@ function buildExpansion(i){
     room.pads=[sensorPad(-3,-3.5,cyan),sensorPad(3,-3.5,amber)];
     crate(-2,.56,3.8,1.02,24,cyan);crate(2,.46,3.8,.84,8,amber);
   }else if(i===6){
-    namedTerminal(-4,-2,'A','seqA');namedTerminal(0,-5,'B','seqB');namedTerminal(4,-2,'C','seqC');
+    namedTerminal(-4,-2,'A','seqA');namedTerminal(0,-5,'B','seqB');namedTerminal(4,-2,'C','seqC');sign('A  >  C  >  B','RECOVERY SEQUENCE',-8.32,2.55,5.0,3.15,1.05,Math.PI/2);
   }else if(i===7){
     solid(2.05,1.4,2.05,room.frame,0,.7,-3.7);
     room.pads=[sensorPad(0,-3.7,amber,1.4)];
@@ -411,8 +443,18 @@ function buildExpansion(i){
     room.pads=[sensorPad(-4,-3.5,cyan)];
     crate(-2,.56,3.8,1.02,19,cyan);crate(2,.47,3.8,.86,12,amber);
     room.targets=[impactTarget(4,-6)];
-    namedTerminal(0,-8,'FINAL ACCESS','final');
+    namedTerminal(0,-8,'CORE SHUTDOWN','final');buildCore();
   }
+}
+function buildCore(){
+ const group=new THREE.Group();group.position.set(0,4.35,-5.8);scene.add(group);
+ const coreMat=neon(0xff7648,1.7),shellMat=material(0x334b58,.74,.36);
+ ring(1.45,.15,shellMat,0,0,0,group);
+ const inner=ring(1.07,.065,coreMat,0,0,.08,group);
+ const orb=mesh(new THREE.IcosahedronGeometry(.56,3),coreMat,0,0,.1,group);
+ for(const x of [-1.63,1.63]){box(.18,1.7,.18,room.frame,x,.85,0,group);box(.38,.26,.38,room.dark,x,1.62,0,group);}
+ const light=new THREE.PointLight(0xff7243,1.0,10,2);light.position.set(0,0,.6);group.add(light);
+ room.core={group,inner,orb,mat:coreMat,light};
 }
 function expansionUse(t){
   if(solved)return;
@@ -432,7 +474,7 @@ function expansionUse(t){
   }else if(t.type==='relayB'){
     if(room.deadline>stageTime)unlock('릴레이 연결 완료');else cue('먼저 A 단말기를 작동시키세요.');
   }else if(t.type==='final'){
-    if(room.latched&&room.targets.every(v=>v.hit))unlock('최종 격리 해제');else cue('압력판과 충격 센서를 먼저 인증하세요.');
+    if(room.latched&&room.targets.every(v=>v.hit)){room.core.mat.color.setHex(0x77eacb);room.core.mat.emissive.setHex(0x77eacb);room.core.light.color.setHex(0x77eacb);unlock('중력 코어 정지 · 비상 탈출로 개방');}else cue('압력판과 충격 센서를 먼저 인증하세요.');
   }
 }
 function checkExpansion(dt){
@@ -473,7 +515,7 @@ function buildStage(index,preview=false){
   stage=index;stageTime=0;solved=false;held=null;field=0;strong=false;wasGrounded=false;
   accumulator=lastStep=0;nextNotice=0;keys.clear();resetTouch();
   yaw=pitch=0;viewHeight=1.56;jumpQueued=false;dirtyShadow=true;
-  scene=new THREE.Scene();scene.background=new THREE.Color(0x0b1820);scene.fog=new THREE.FogExp2(0x122630,.029);
+  scene=new THREE.Scene();scene.background=new THREE.Color(0x0b1820);scene.fog=new THREE.FogExp2(0x101b24,[4,10,14].includes(index)?.035:.026);
   world=new CANNON.World();
   world.gravity.set(0,-9.81,0);world.broadphase=new CANNON.SAPBroadphase(world);world.solver.iterations=17;world.solver.tolerance=.001;
   world.defaultContactMaterial.friction=.53;world.defaultContactMaterial.restitution=.035;
@@ -482,12 +524,12 @@ function buildStage(index,preview=false){
     floor:material(0x788c98,.34,.65,panelTexture('floor')),pipe:material(0x627786,.67,.45),glass:material(0x284b57,.47,.23),
     light:neon(stages[stage].color,1.65),soft:neon(0xa3e6ff,1.28),warning:material(0xd68a3a,.32,.56)};
   shell();
-  scene.add(new THREE.HemisphereLight(0xcbeeff,0x6d5b50,1.02));
-  shadowLight=new THREE.SpotLight(0xe2f6ff,1.18,34,Math.PI*.31,.72,1.13);
+  scene.add(new THREE.HemisphereLight(0xb4d2e1,0x554c46,.83));
+  shadowLight=new THREE.SpotLight(0xdcecff,1.48,34,Math.PI*.31,.78,1.13);
   shadowLight.position.set(-2,6,5);shadowLight.target.position.set(.4,0,-3);shadowLight.shadow.bias=-.0001;shadowLight.shadow.normalBias=.034;
   shadowLight.shadow.camera.near=.5;shadowLight.shadow.camera.far=26;scene.add(shadowLight,shadowLight.target);
-  const fill=new THREE.PointLight(stages[stage].color,1.5,20,1.42);fill.position.set(0,4.9,-7);scene.add(fill);
-  const warm=new THREE.PointLight(0xffb985,.8,17,1.23);warm.position.set(5,4,5);scene.add(warm);
+  const fill=new THREE.PointLight(stages[stage].color,1.2,20,1.42);fill.position.set(0,4.9,-7);scene.add(fill);
+  const warm=new THREE.PointLight(0xffb985,.64,17,1.23);warm.position.set(5,4,5);scene.add(warm);
   const over=new THREE.PointLight(0xbce9ff,.82,18,1.1);over.position.set(-5,5.5,-1);scene.add(over);
   if(index===0){
     room.plate=solid(2.5,.14,2.35,room.dark,2.75,.07,-3.3);
@@ -619,15 +661,25 @@ function resize(){
   camera.aspect=width/height;camera.updateProjectionMatrix();renderer.setSize(width,height,false);
   if(composer){composer.setPixelRatio(renderer.getPixelRatio());composer.setSize(width,height);}
 }
+const containmentShader={
+ uniforms:{tDiffuse:{value:null},time:{value:0},emergency:{value:0}},
+ vertexShader:'varying vec2 vUv; void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',
+ fragmentShader:`uniform sampler2D tDiffuse;uniform float time,emergency;varying vec2 vUv;void main(){
+ vec4 source=texture2D(tDiffuse,vUv);vec3 c=source.rgb;float lum=dot(c,vec3(.2126,.7152,.0722));
+ vec3 grade=mix(vec3(lum),c,.83)*vec3(.95,1.015,1.045);
+ grade=mix(grade,grade*vec3(1.12,.95,.89),emergency*.14);
+ float edge=length((vUv-.5)*vec2(1.05,.87));float vignette=1.0-.22*smoothstep(.25,.65,edge);
+ float grain=fract(sin(dot(gl_FragCoord.xy+floor(time*18.0),vec2(12.9898,78.233)))*43758.5453)-.5;
+ gl_FragColor=vec4(clamp(grade*vignette+grain*.007,0.0,1.0),source.a);}`};
 function render(){
-  if(effective==='high' && THREE.UnrealBloomPass && THREE.EffectComposer && THREE.ShaderPass){
+  if(effective!=='low' && THREE.UnrealBloomPass && THREE.EffectComposer && THREE.ShaderPass){
     if(!composer){
       composer=new THREE.EffectComposer(renderer);
       renderPass=new THREE.RenderPass(scene,camera);
-      bloom=new THREE.UnrealBloomPass(new THREE.Vector2(innerWidth,innerHeight),.26,.32,.84);
-      composer.addPass(renderPass);composer.addPass(bloom);resize();
+      bloom=new THREE.UnrealBloomPass(new THREE.Vector2(innerWidth,innerHeight),.23,.28,.91);
+      gradePass=new THREE.ShaderPass(containmentShader);composer.addPass(renderPass);composer.addPass(bloom);composer.addPass(gradePass);resize();
     }
-    renderPass.scene=scene;composer.render();
+    bloom.enabled=effective==='high';gradePass.uniforms.time.value=elapsed;gradePass.uniforms.emergency.value=stage>=12&&!solved?1:0;renderPass.scene=scene;composer.render();
   }else renderer.render(scene,camera);
 }
 function updateField(){
@@ -809,6 +861,7 @@ function physics(dt){
   }
   updateCarry();world.step(dt);
   stageTime+=dt;runTime+=dt;
+  for(const item of room.crates){const b=item.body;if(!Number.isFinite(b.position.x)||!Number.isFinite(b.position.y)||!Number.isFinite(b.position.z)||b.position.y<-3.4||Math.abs(b.position.x)>11||Math.abs(b.position.z)>17){if(held===item)release(false);b.position.copy(item.spawn);b.velocity.set(0,0,0);b.angularVelocity.set(0,0,0);b.quaternion.set(0,0,0,1);b.aabbNeedsUpdate=true;b.wakeUp();cue('실험 물체 복구');}}
   checkPuzzle(dt);
   if(player.position.y< -3.4){
     retries++;buildStage(stage);cue('체크포인트에서 복구했습니다.');tone(155,56,.36,.13,'triangle');return;
@@ -821,7 +874,7 @@ function physics(dt){
     for(const strip of door.strips)strip.position.y=1.67+rise;
     if(door.open>.79&&!door.removed){world.removeBody(door.blocker);door.removed=true;}
     if(door.removed&&Math.abs(player.position.x)<1.57&&player.position.z< -12.3){
-      if(stage<stages.length-1){buildStage(stage+1);cue('체크포인트 저장');}
+      if(stage<stages.length-1){buildStage(stage+1);stageTransition();cue(narratives[stage],4);}
       else completeGame();
     }
   }
@@ -843,9 +896,13 @@ function tryLock(){
   try{const request=canvas.requestPointerLock();if(request?.catch)request.catch(()=>{freeLook=true;cue('마우스를 누른 채 움직이면 시점을 돌릴 수 있습니다.');});}
   catch{freeLook=true;}
 }
+function stageTransition(){
+ const t=++transitionToken,el=$('transition');$('transitionLabel').textContent='SECTOR '+stages[stage].code;el.classList.add('active');
+ requestAnimationFrame(()=>requestAnimationFrame(()=>{if(t===transitionToken)el.classList.remove('active');}));
+}
 function startGame(index){
   runTime=0;retries=0;
-  buildStage(index);setMode('game');cue(index===0?(mobile?'상자에 조준한 뒤 잡기 버튼을 누르세요.':'E / 잡기 · E / 내려놓기   |   F / 던지기'):'체크포인트에서 시작합니다.');
+  buildStage(index);setMode('game');stageTransition();cue(index===0?(mobile?'상자에 조준한 뒤 잡기 버튼을 누르세요.':'E / 잡기 · E / 내려놓기   |   F / 던지기'):'체크포인트에서 시작합니다.');
   tryLock();
 }
 function completeGame(){
@@ -853,14 +910,14 @@ function completeGame(){
   $('result').textContent='시설의 마지막 에어록을 통과했습니다. 이번 플레이 '+minutes+'분 '+seconds%60+'초 · 구역 재시작 '+retries+'회';
   checkpoint(-1);setMode('success');tone(330,660,.85,.14,'triangle');
 }
-function showMenu(){buildStage(0,true);setMode('menu');updateContinue();}
+function showMenu(){transitionToken++;$('transition').classList.remove('active');buildStage(0,true);setMode('menu');updateContinue();}
 function pause(){if(mode==='game')setMode('pause');}
 function resume(){setMode('game');tryLock();}
 function openConfig(){
   returnMode=mode;$('quality').value=settings.quality;$('sensitivity').value=settings.sensitivity;
   $('volume').value=settings.volume;setMode('config');
 }
-$('start').onclick=()=>startGame(0);
+$('start').onclick=()=>startGame(0);$('stagePlay').onclick=()=>startGame(Number($('stageSelect').value)||0);
 $('resumeSave').onclick=()=>startGame(storage.get('checkpoint',0));
 $('settings').onclick=openConfig;$('pauseSettings').onclick=openConfig;
 $('back').onclick=()=>setMode(returnMode);
@@ -984,6 +1041,7 @@ function loop(ms){
       wave.scale.setScalar(.77+.18*Math.cos(t*18-elapsed*5));
     }
   }
+  if(room.core){room.core.inner.rotation.y=Math.sin(elapsed*.45)*.6;room.core.orb.rotation.y+=dt*(solved?.12:.7);room.core.light.intensity=solved?.35:.8+.15*Math.sin(elapsed*2);room.core.mat.emissiveIntensity=solved?.65:1.6+.12*Math.sin(elapsed*2);}
   renderer.shadowMap.autoUpdate=mode==='game'||dirtyShadow;
   render();dirtyShadow=false;
 }
