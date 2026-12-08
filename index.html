@@ -548,7 +548,7 @@ function buildStage(index,preview=false){
     const group=new THREE.Group();scene.add(group);
     box(3.64,.44,2.94,room.frame,0,0,0,group).castShadow=true;
     box(3.41,.05,2.71,room.floor,0,.23,0,group);
-    for(const x of [-1.64,1.64])strip(.075,.043,2.75,x,.265,0,room.light).position.y=.257;
+    for(const x of [-1.64,1.64])box(.075,.043,2.75,room.light,x,.257,0,group);
     for(const x of [-1.29,1.29])for(const z of [-.93,.93])cylinder(.32,.15,room.light,x,-.29,z,'y',group);
     const body=bodyBox(3.64,.47,2.94,0,-.235,1.11,0,CANNON.Body.KINEMATIC);
     room.platform={group,body};
